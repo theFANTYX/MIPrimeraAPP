@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: calificaciones
+    runtime: python
+    plan: free
+    buildCommand: npm --prefix frontend install && npm --prefix frontend run build && pip install -r backend/requirements.txt
+    startCommand: uvicorn main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    envVars:
+      - {key: SECRET_KEY, generateValue: true}
+      - {key: DATABASE_URL, sync: false}

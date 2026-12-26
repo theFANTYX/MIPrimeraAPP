@@ -1,0 +1,19 @@
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+import auth, classroom, config
+from db import Base, engine
+
+Base.metadata.create_all(engine)
+app = FastAPI()
+app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=config.PROD)
+app.include_router(auth.router)
+app.include_router(classroom.router)
+
+@app.get("/api/salud")
+def salud():
+    return {"ok": True}
+
+dist = config.ROOT / "frontend" / "dist"
+if dist.exists():
+    app.mount("/", StaticFiles(directory=dist, html=True))
