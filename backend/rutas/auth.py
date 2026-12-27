@@ -1,24 +1,21 @@
+"""Registro, inicio y cierre de sesión."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pwdlib import PasswordHash
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from config import GOOGLE_ID
-from db import User, get_db
+from modelos.usuario import User
+from nucleo.config import GOOGLE_ID
+from nucleo.db import get_db
+from servicios.sesion import usuario_actual
 
 router = APIRouter(prefix="/api/auth")
+
 hasher = PasswordHash.recommended()
 
 class Datos(BaseModel):
     email: str = Field(pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$")
     password: str = Field(min_length=8, max_length=128)
-
-def usuario_actual(request: Request, db=Depends(get_db)) -> User:
-    """Usa Depends(usuario_actual) en toda ruta privada."""
-    user = db.get(User, request.session.get("uid", 0))
-    if not user:
-        raise HTTPException(401, "Inicia sesión")
-    return user
 
 def info(u: User):
     return {"email": u.email, "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}

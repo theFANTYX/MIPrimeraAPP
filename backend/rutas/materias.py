@@ -1,0 +1,37 @@
+"""Crear, ver, editar y borrar materias."""
+from fastapi import APIRouter, Depends
+from modelos.usuario import User
+from nucleo.db import get_db
+from servicios.sesion import usuario_actual
+from sqlalchemy import delete, select
+from esquemas import MateriaIn
+from modelos.academico import Categoria, Materia, Tarea
+from servicios.consultas import guardar, mia
+from servicios.promedios import detalle
+
+router = APIRouter(prefix="/api")
+
+@router.get("/materias")
+def materias(u: User = Depends(usuario_actual), db=Depends(get_db)):
+    return [detalle(db, m) for m in db.scalars(select(Materia).where(Materia.user_id == u.id))]
+
+@router.post("/materias")
+def crear_materia(d: MateriaIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    return guardar(db, Materia(user_id=u.id, **d.model_dump()))
+
+@router.put("/materias/{id}")
+def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    m = mia(db, u, id)
+    if not m.classroom_id:  # el nombre de una materia de Classroom no se cambia
+        m.nombre = d.nombre
+    m.modo = d.modo
+    return guardar(db, m)
+
+@router.delete("/materias/{id}")
+def borrar_materia(id: int, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    m = mia(db, u, id)
+    db.execute(delete(Tarea).where(Tarea.materia_id == id))
+    db.execute(delete(Categoria).where(Categoria.materia_id == id))
+    db.delete(m)
+    db.commit()
+    return {"ok": True}

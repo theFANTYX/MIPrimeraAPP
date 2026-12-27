@@ -1,0 +1,15 @@
+"""Tablas de usuarios y su cuenta de Google."""
+from sqlalchemy.orm import Mapped, mapped_column
+from nucleo.db import Base
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    google_token: Mapped[str | None]  # cifrado
+
+class GoogleCuenta(Base):
+    __tablename__ = "google_cuentas"
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str]
