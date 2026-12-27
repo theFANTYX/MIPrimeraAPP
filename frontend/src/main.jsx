@@ -22,7 +22,7 @@ function App() {
       </> : <>
         <p>{user.email}</p>
         {user.classroom_activo && <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Classroom</a>}
-        {user.classroom && <button onClick={hacer(async () => setCursos(await api("/google/datos")).materias)}>Importar de Classroom</button>}
+        {user.classroom && <button onClick={hacer(async () => { setMsg("Importando…"); setCursos((await api("/google/datos")).materias); setMsg("Listo"); })}>Importar de Classroom</button>}
         <ul>{cursos.map((c) => <li key={c.id_externo}>{c.nombre}
           <ul>{c.actividades.map((a) => <li key={a.id_externo}>{a.titulo}: {a.calificacion ?? "sin calificar"} / {a.puntos_maximos ?? "-"}</li>)}</ul></li>)}</ul>
         <button onClick={hacer(async () => { await api("/auth/logout", {}); setUser(null); setCursos([]); })}>Salir</button>
