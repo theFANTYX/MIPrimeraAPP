@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
-import auth, classroom, config
+import academico, auth, classroom, config
 from db import Base, engine
 
 Base.metadata.create_all(engine)
@@ -10,6 +10,7 @@ app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=c
                    max_age=60 * 60 * 24 * 30)  # sesión de 30 días
 app.include_router(auth.router)
 app.include_router(classroom.router)
+app.include_router(academico.router)
 
 @app.get("/api/salud")
 def salud():
