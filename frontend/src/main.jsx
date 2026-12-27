@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
+import "./estilo.css";
 
 // "" del formulario se guarda como null (sin dato)
 const num = (v) => (v === "" ? null : Number(v));
@@ -87,15 +88,22 @@ function Importador({ hacer, cerrar }) {
   }, []);
 
   return (
-    <section style={{ border: "1px solid", padding: 8 }}>
+    <section>
       <button onClick={cerrar}>Cancelar</button>
       {pendientes ? <>
-        <h3>Paso 2: ¿a qué categoría va cada actividad?</h3>
-        {pendientes.map((m) => <div key={m.materia}>
+        <h3>Paso 2: organiza tus actividades</h3>
+        {pendientes.map((m) => <div key={m.id}>
           <h4>{m.materia}</h4>
-          {m.actividades.map((a) => <div key={a.id}>{a.titulo}{" "}
-            <select value={cats[a.id] ?? ""} onChange={(e) => setCats({ ...cats, [a.id]: num(e.target.value) })}><Cats cats={m.categorias} /></select>
-          </div>)}
+          {m.categorias.length === 0 ? <p>Esta materia aún no tiene categorías, así que sus {m.actividades.length} actividades valdrán según sus puntos. Si quieres separarlas (tareas, exámenes…), crea categorías aquí; si no, solo guarda.</p>
+            : m.actividades.map((a) => <div key={a.id}>{a.titulo}{" "}
+              <select value={cats[a.id] ?? ""} onChange={(e) => setCats({ ...cats, [a.id]: num(e.target.value) })}><Cats cats={m.categorias} /></select>
+            </div>)}
+          <Form boton="Crear categoría" onSend={(d) => hacer(async () => {
+            const c = await api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) });
+            setPendientes((p) => p.map((x) => x.id === m.id ? { ...x, categorias: [...x.categorias, c] } : x));
+          })}>
+            <input name="nombre" placeholder="Nueva categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required style={{ width: 70 }} />
+          </Form>
         </div>)}
         <button onClick={() => hacer(() => guardar(cats), "Importado")}>Guardar todo</button>
       </> : cursos && <>
@@ -127,7 +135,7 @@ function App() {
     catch (e) { setMsg(e.message); return false; }
   };
   return (
-    <main style={{ fontFamily: "system-ui", maxWidth: 640, margin: "1rem auto", padding: 16 }}>
+    <main>
       <h1>Mis calificaciones</h1>
       <p role="status" style={{ position: "sticky", top: 0, background: "Canvas" }}>{msg}</p>
       {!user ? (

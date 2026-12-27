@@ -294,7 +294,7 @@ def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=D
             nuevas.append({"id": a["id_externo"], "titulo": a["titulo"],
                            "sugerida": t.categoria_id if t else categoria_auto(cats, a)})
         if nuevas:
-            pendientes.append({"materia": m.nombre, "categorias": [fila(x) for x in cats], "actividades": nuevas})
+            pendientes.append({"id": m.id, "materia": m.nombre, "categorias": [fila(x) for x in cats], "actividades": nuevas})
     return pendientes
 
 @router.post("/importar/actividades")
