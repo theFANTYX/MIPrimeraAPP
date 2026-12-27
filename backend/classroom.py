@@ -1,3 +1,4 @@
+"""Conexión con Google: OAuth (conectar/callback) y lectura de Classroom."""
 import base64, hashlib, secrets
 from urllib.parse import urlencode
 import httpx
@@ -91,10 +92,14 @@ def datos(u: User = Depends(usuario_actual), db=Depends(get_db)):
     cuenta = db.get(GoogleCuenta, u.id)
     materias = []
     for c in cursos(u):
-        entregas_por_id = {e["courseWorkId"]: e for e in entregas(int(c["id"]), u)}
+        try:  # si un curso no deja leerse, se salta y se siguen los demás
+            entregas_por_id = {e["courseWorkId"]: e for e in entregas(int(c["id"]), u)}
+            lista_actividades = actividades(int(c["id"]), u)
+        except HTTPException:
+            continue
         libro = c.get("gradebookSettings", {})
         actividades_ = []
-        for a in actividades(int(c["id"]), u):
+        for a in lista_actividades:
             e = entregas_por_id.get(a["id"], {})
             actividades_.append({
                 "id_externo": a["id"], "titulo": a.get("title"), "fecha_entrega": fecha(a),

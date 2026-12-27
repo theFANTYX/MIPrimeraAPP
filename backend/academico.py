@@ -1,4 +1,5 @@
 """Materias, categorías, tareas, promedios e importación de Classroom."""
+import time
 from datetime import date
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
@@ -55,17 +56,14 @@ class TareaIn(BaseModel):
 class TareaCambios(TareaIn):
     titulo: str = Field(None, min_length=1)  # manda solo lo que cambie
 
-class Importar(BaseModel):
-    curso_id: str
-    materia_id: int | None = None          # null = crear materia nueva
-    categorias: dict[str, int | None] = {} # id_externo de actividad -> categoria_id
-
 router = APIRouter(prefix="/api", tags=["academico"])
 
 def fila(o):
+    """Convierte un registro de la base en diccionario (JSON)."""
     return {c.name: getattr(o, c.name) for c in o.__table__.columns}
 
 def mia(db, u, materia_id) -> Materia:
+    """Seguridad: solo deja tocar materias del usuario que inició sesión."""
     m = db.get(Materia, materia_id)
     if not m or m.user_id != u.id:
         raise HTTPException(404, "Materia no encontrada")
@@ -146,7 +144,9 @@ def crear_materia(d: MateriaIn, u: User = Depends(usuario_actual), db=Depends(ge
 @router.put("/materias/{id}")
 def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
     m = mia(db, u, id)
-    m.nombre, m.modo = d.nombre, d.modo
+    if not m.classroom_id:  # el nombre de una materia de Classroom no se cambia
+        m.nombre = d.nombre
+    m.modo = d.modo
     return guardar(db, m)
 
 @router.delete("/materias/{id}")
@@ -206,61 +206,120 @@ def borrar_tarea(id: int, u: User = Depends(usuario_actual), db=Depends(get_db))
     db.commit()
     return {"ok": True}
 
+# ---------- IMPORTAR DE CLASSROOM ----------
+# 1) /importar/opciones      trae los cursos y dice cuáles ya están ligados
+# 2) /importar/materias      liga o crea TODAS las materias y devuelve las actividades nuevas
+# 3) /importar/actividades   guarda las actividades con la categoría que elegiste
+# Una materia ligada (classroom_id) o una actividad ya guardada (externo_id) no se vuelve a preguntar.
+
+class ElegirMaterias(BaseModel):
+    elecciones: dict[str, int | None] = {}  # curso_id -> materia_id (null = crear nueva)
+
+class ElegirCategorias(BaseModel):
+    categorias: dict[str, int | None] = {}  # id de actividad -> categoria_id
+
+cache = {}  # user_id -> (hora, cursos): evita pedir todo a Google en cada paso
+
+def traer(u, db, nuevo=False):
+    hora, cursos = cache.get(u.id, (0, []))
+    if nuevo or time.time() - hora > 600:
+        cursos = datos(u, db)["materias"]
+        cache[u.id] = (time.time(), cursos)
+    return cursos
+
 def igual(a, b):
     return a.strip().casefold() == b.strip().casefold()
 
+def mis_materias(db, u):
+    return db.scalars(select(Materia).where(Materia.user_id == u.id)).all()
+
+def ligadas(db, u):
+    return {m.classroom_id: m for m in mis_materias(db, u) if m.classroom_id}
+
+def buscar(tareas, a):
+    """La tarea que ya representa esta actividad (por id, o manual con el mismo título)."""
+    return next((t for t in tareas if t.externo_id == a["id_externo"]), None) \
+        or next((t for t in tareas if not t.externo_id and igual(t.titulo, a["titulo"])), None)
+
+def categoria_auto(cats, a):
+    return next((c.id for c in cats if a["categoria"] and igual(c.nombre, a["categoria"])), None)
+
 @router.get("/importar/opciones")
 def opciones(u: User = Depends(usuario_actual), db=Depends(get_db)):
-    """Paso 1: cursos de Classroom y la materia tuya que parece ser la misma."""
-    mias = db.scalars(select(Materia).where(Materia.user_id == u.id)).all()
-    cursos = datos(u, db)["materias"]
-    for c in cursos:
-        m = next((m for m in mias if m.classroom_id == c["id_externo"]), None) \
-            or next((m for m in mias if not m.classroom_id and igual(m.nombre, c["nombre"])), None)
-        c["materia_sugerida"] = m.id if m else None
-    return {"cursos": cursos, "mis_materias": [
-        {"id": m.id, "nombre": m.nombre,
-         "categorias": [fila(x) for x in lista(db, Categoria, m.id)]} for m in mias]}
+    mias, ya = mis_materias(db, u), ligadas(db, u)
+    libres = [m for m in mias if not m.classroom_id]
+    nuevos = [{"id": c["id_externo"], "nombre": c["nombre"],
+               "sugerida": next((m.id for m in libres if igual(m.nombre, c["nombre"])), None)}
+              for c in traer(u, db, nuevo=True) if c["id_externo"] not in ya]
+    return {"cursos_nuevos": nuevos, "materias_libres": [fila(m) for m in libres]}
 
-@router.post("/importar")
-def importar(d: Importar, u: User = Depends(usuario_actual), db=Depends(get_db)):
-    """Paso 2: importa un curso a la materia que elijas (sin duplicar)."""
-    curso = next((c for c in datos(u, db)["materias"] if c["id_externo"] == d.curso_id), None)
-    if not curso:
-        raise HTTPException(404, "Curso no encontrado")
-    ligada = db.scalar(select(Materia).where(Materia.user_id == u.id, Materia.classroom_id == d.curso_id))
-    if ligada and d.materia_id != ligada.id:
-        raise HTTPException(409, f"Ese curso ya está en la materia {ligada.id}")
-    if d.materia_id:
-        m = mia(db, u, d.materia_id)
-        if m.classroom_id not in (None, d.curso_id):
-            raise HTTPException(409, "Esa materia ya está ligada a otro curso")
-        m.classroom_id = d.curso_id
-    else:
-        m = Materia(user_id=u.id, nombre=curso["nombre"], classroom_id=d.curso_id)
-        db.add(m)
+@router.post("/importar/materias")
+def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    cursos = traer(u, db)
+    ya = ligadas(db, u)
+    for c in cursos:
+        cid = c["id_externo"]
+        if cid in ya or cid not in d.elecciones:
+            continue
+        if d.elecciones[cid]:
+            m = mia(db, u, d.elecciones[cid])
+            if m.classroom_id:
+                raise HTTPException(409, f"Elegiste dos veces la materia {m.nombre}")
+        else:
+            m = Materia(user_id=u.id)
+            db.add(m)
+        m.nombre, m.classroom_id = c["nombre"], cid  # el nombre lo manda Classroom
         db.flush()
-        db.add_all(Categoria(materia_id=m.id, nombre=p["categoria"], porcentaje=p["porcentaje"])
-                   for p in curso["ponderaciones"])
-        db.flush()
-    cats = lista(db, Categoria, m.id)
-    tareas = lista(db, Tarea, m.id)
-    for a in curso["actividades"]:
-        ext = a["id_externo"]
-        t = next((t for t in tareas if t.externo_id == ext), None) \
-            or next((t for t in tareas if not t.externo_id and igual(t.titulo, a["titulo"])), None)
-        if not t:
-            auto = next((c.id for c in cats if a["categoria"] and igual(c.nombre, a["categoria"])), None)
-            t = Tarea(materia_id=m.id, categoria_id=auto)
-            db.add(t)
-            tareas = [*tareas, t]
-        if ext in d.categorias:
-            validar_categoria(db, m.id, d.categorias[ext])
-            t.categoria_id = d.categorias[ext]
-        t.externo_id, t.titulo = ext, a["titulo"]
-        t.puntos_max = a["puntos_maximos"] or 0  # 0 = no cuenta
-        t.fecha = a["fecha_entrega"]
-        if a["calificacion"] is not None:
-            t.calificacion = a["calificacion"]
+        # Copia las categorías de Classroom que falten (sin pasar de 100%)
+        cats = lista(db, Categoria, m.id)
+        total = sum(x.porcentaje for x in cats)
+        for p in c["ponderaciones"]:
+            if total + p["porcentaje"] <= 100.001 and not any(igual(x.nombre, p["categoria"]) for x in cats):
+                db.add(Categoria(materia_id=m.id, nombre=p["categoria"], porcentaje=p["porcentaje"]))
+                total += p["porcentaje"]
     db.commit()
-    return detalle(db, m)
+
+    # Actividades que todavía no están guardadas
+    ya, pendientes = ligadas(db, u), []
+    for c in cursos:
+        m = ya.get(c["id_externo"])
+        if not m:
+            continue
+        cats, tareas = lista(db, Categoria, m.id), lista(db, Tarea, m.id)
+        nuevas = []
+        for a in c["actividades"]:
+            if any(t.externo_id == a["id_externo"] for t in tareas):
+                continue
+            t = buscar(tareas, a)
+            nuevas.append({"id": a["id_externo"], "titulo": a["titulo"],
+                           "sugerida": t.categoria_id if t else categoria_auto(cats, a)})
+        if nuevas:
+            pendientes.append({"materia": m.nombre, "categorias": [fila(x) for x in cats], "actividades": nuevas})
+    return pendientes
+
+@router.post("/importar/actividades")
+def importar_actividades(d: ElegirCategorias, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    """Crea las actividades nuevas y actualiza fechas y calificaciones de las demás."""
+    ya = ligadas(db, u)
+    for c in traer(u, db):
+        m = ya.get(c["id_externo"])
+        if not m:
+            continue
+        m.nombre = c["nombre"]
+        cats, tareas = lista(db, Categoria, m.id), list(lista(db, Tarea, m.id))
+        for a in c["actividades"]:
+            t = buscar(tareas, a)
+            if not t:
+                t = Tarea(materia_id=m.id, categoria_id=categoria_auto(cats, a))
+                db.add(t)
+                tareas.append(t)
+            if a["id_externo"] in d.categorias:
+                validar_categoria(db, m.id, d.categorias[a["id_externo"]])
+                t.categoria_id = d.categorias[a["id_externo"]]
+            t.externo_id, t.titulo = a["id_externo"], a["titulo"]
+            t.puntos_max = a["puntos_maximos"] or 0  # 0 = no cuenta para el promedio
+            t.fecha = a["fecha_entrega"]
+            if a["calificacion"] is not None:  # nunca borra lo que ya tenías
+                t.calificacion = a["calificacion"]
+    db.commit()
+    return {"ok": True}
