@@ -15,6 +15,11 @@ class User(Base):
     password_hash: Mapped[str]
     google_token: Mapped[str | None]  # cifrado
 
+class GoogleCuenta(Base):
+    __tablename__ = "google_cuentas"
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str]
+
 # Agrega aquí tus tablas (Materia, Actividad...) con user_id
 
 def get_db():

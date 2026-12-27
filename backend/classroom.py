@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 import config
 from auth import usuario_actual
-from db import User, get_db
+from db import GoogleCuenta, User, get_db
 
 router = APIRouter(prefix="/api/google")
 API = "https://classroom.googleapis.com/v1"
 TOKEN = "https://oauth2.googleapis.com/token"
-SCOPES = " ".join("https://www.googleapis.com/auth/classroom." + s
+SCOPES = "openid email " + " ".join("https://www.googleapis.com/auth/classroom." + s
                   for s in ("courses.readonly", "coursework.me.readonly"))
 REDIRECT = config.BASE_URL + "/api/google/callback"
 cifrado = Fernet(base64.urlsafe_b64encode(hashlib.sha256(config.SECRET_KEY.encode()).digest()))
@@ -23,7 +23,7 @@ def conectar(request: Request, u: User = Depends(usuario_actual)):
     request.session["state"] = state = secrets.token_urlsafe(24)
     return RedirectResponse("https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(dict(
         client_id=config.GOOGLE_ID, redirect_uri=REDIRECT, response_type="code",
-        scope=SCOPES, access_type="offline", prompt="consent", state=state)))
+        scope=SCOPES, access_type="offline", prompt="select_account consent", state=state)))
 
 def pedir_token(**datos):
     r = httpx.post(TOKEN, data=dict(client_id=config.GOOGLE_ID, client_secret=config.GOOGLE_SECRET, **datos))
@@ -41,6 +41,10 @@ def callback(request: Request, state: str = "", code: str = "",
         t = pedir_token(code=code, grant_type="authorization_code", redirect_uri=REDIRECT)
         if "refresh_token" in t:
             db.get(User, u.id).google_token = cifrado.encrypt(t["refresh_token"].encode()).decode()
+            r = httpx.get("https://openidconnect.googleapis.com/v1/userinfo",
+                          headers={"Authorization": f"Bearer {t['access_token']}"})
+            if r.is_success:
+                db.merge(GoogleCuenta(user_id=u.id, email=r.json().get("email", "")))
             db.commit()
     return RedirectResponse(config.FRONT_URL)
 
@@ -72,3 +76,39 @@ def actividades(curso: int, u: User = Depends(usuario_actual)):
 @router.get("/cursos/{curso}/entregas")
 def entregas(curso: int, u: User = Depends(usuario_actual)):
     return leer(u, f"/courses/{curso}/courseWork/-/studentSubmissions", "studentSubmissions", userId="me")
+
+def fecha(a):
+    d = a.get("dueDate")
+    if not d:
+        return None
+    t = a.get("dueTime", {})  # Classroom la entrega en UTC
+    hora = f"T{t.get('hours', 0):02}:{t.get('minutes', 0):02}:00Z" if t else ""
+    return f"{d['year']}-{d['month']:02}-{d['day']:02}{hora}"
+
+@router.get("/datos")
+def datos(u: User = Depends(usuario_actual), db=Depends(get_db)):
+    """Todo Classroom en el formato propio de la app."""
+    cuenta = db.get(GoogleCuenta, u.id)
+    materias = []
+    for c in cursos(u):
+        entregas_por_id = {e["courseWorkId"]: e for e in entregas(int(c["id"]), u)}
+        libro = c.get("gradebookSettings", {})
+        actividades_ = []
+        for a in actividades(int(c["id"]), u):
+            e = entregas_por_id.get(a["id"], {})
+            actividades_.append({
+                "id_externo": a["id"], "titulo": a.get("title"), "fecha_entrega": fecha(a),
+                "puntos_maximos": a.get("maxPoints"),
+                "calificacion": e.get("assignedGrade"),  # None = sin calificar, no es 0
+                "estado": e.get("state"), "tarde": e.get("late", False),
+                "categoria": a.get("gradeCategory", {}).get("name"),
+                "enlace": a.get("alternateLink"),
+            })
+        materias.append({
+            "origen": "classroom", "id_externo": c["id"], "nombre": c.get("name"),
+            "grupo": c.get("section"),
+            "ponderaciones": [{"categoria": g.get("name"), "porcentaje": g.get("weight", 0) / 10000}
+                              for g in libro.get("gradeCategories", [])],
+            "actividades": actividades_,
+        })
+    return {"cuenta_google": cuenta.email if cuenta else None, "materias": materias}

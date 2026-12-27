@@ -6,7 +6,8 @@ from db import Base, engine
 
 Base.metadata.create_all(engine)
 app = FastAPI()
-app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=config.PROD)
+app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=config.PROD,
+                   max_age=60 * 60 * 24 * 30)  # sesión de 30 días
 app.include_router(auth.router)
 app.include_router(classroom.router)
 
