@@ -1,10 +1,18 @@
+import { useState } from "react";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
 import { api } from "../api";
 import { num } from "../util";
 
 // Una materia: promedios, categorías y tareas
-export default function Materia({ m, hacer }) {
+export default function Materia({ m, hacer, semestres }) {
+  const [paso, setPaso] = useState(null); // null, "faltan" o "resultado"
+  const [faltan, setFaltan] = useState([]);
+  const calcular = () => {
+    const f = m.tareas.filter((t) => (t.calificacion === null && t.esperada === null) || (m.categorias.length > 0 && t.categoria_id === null));
+    setFaltan(f.map((t) => t.id));
+    setPaso(f.length ? "faltan" : "resultado");
+  };
   const p = m.promedios;
   const cambiar = (t, cambios) => hacer(() => api(`/tareas/${t.id}`, cambios, "PATCH"));
   const borrar = (ruta, nombre) => confirm(`¿Borrar ${nombre}?`) && hacer(() => api(ruta, null, "DELETE"));
@@ -16,10 +24,23 @@ export default function Materia({ m, hacer }) {
   return (
     <details>
       <summary><b>{m.nombre}</b>: {p.real ?? "-"}</summary>
-      <p>Real {p.real ?? "-"} · Esperado {p.esperado ?? "-"} · Máximo {p.maximo ?? "-"} · Asegurado {p.asegurado ?? "-"}</p>
+      <p>Real {p.real ?? "-"} · Máximo {p.maximo ?? "-"} · Asegurado {p.asegurado ?? "-"}</p>
       {p.tareas_que_no_cuentan > 0 && <p>{p.tareas_que_no_cuentan} tareas sin categoría no cuentan (ya usas 100%).</p>}
       <label>Cálculo: <select value={m.modo} onChange={(e) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: e.target.value }, "PUT"))}>
         <option value="puntos">por puntos</option><option value="igual">todas valen igual</option>
+      </select></label>
+      <p><button onClick={calcular}>Calcular promedio esperado</button></p>
+      {paso === "faltan" && <section>
+        <p>A estas actividades les falta calificación esperada o categoría. Complétalas aquí; la que dejes sin calificación vale 0.</p>
+        {m.tareas.filter((t) => faltan.includes(t.id)).map((t) => <div key={t.id}>{t.titulo}{" "}
+          {t.calificacion === null && <>{nota(t, "esperada")} de {t.puntos_max}{" "}</>}
+          {m.categorias.length > 0 && <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select>}
+        </div>)}
+        <button onClick={() => setPaso("resultado")}>Calcular así</button>
+      </section>}
+      {paso === "resultado" && <p><b>Promedio esperado: {p.esperado ?? "sin actividades que cuenten"}</b></p>}
+      <label>Semestre: <select value={m.semestre_id ?? ""} onChange={(e) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, semestre_id: Number(e.target.value) }, "PUT"))}>
+        {semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
       </select></label>
       <h4>Categorías</h4>
       {m.categorias.map((c) => <div key={c.id}>{c.nombre}: {c.porcentaje}% <button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>x</button></div>)}
@@ -28,7 +49,7 @@ export default function Materia({ m, hacer }) {
       </Form>
       <h4>Tareas (real / lo que creo sacar / de cuánto)</h4>
       {m.tareas.map((t) => <div key={t.id} style={{ marginBottom: 6 }}>
-        {t.titulo} {nota(t, "calificacion")} {nota(t, "esperada")} / {t.puntos_max}{" "}
+        {t.titulo}{t.fecha && ` (entrega ${t.fecha.slice(0, 10)})`} {nota(t, "calificacion")} {nota(t, "esperada")} / {t.puntos_max}{" "}
         <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select>{" "}
         <button onClick={() => borrar(`/tareas/${t.id}`, t.titulo)}>x</button>
       </div>)}

@@ -6,7 +6,7 @@ from servicios.sesion import usuario_actual
 from sqlalchemy import delete, select
 from esquemas import MateriaIn
 from modelos.academico import Categoria, Materia, Tarea
-from servicios.consultas import guardar, mia
+from servicios.consultas import guardar, mi_semestre, mia
 from servicios.promedios import detalle
 
 router = APIRouter(prefix="/api")
@@ -17,6 +17,7 @@ def materias(u: User = Depends(usuario_actual), db=Depends(get_db)):
 
 @router.post("/materias")
 def crear_materia(d: MateriaIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    mi_semestre(db, u, d.semestre_id)
     return guardar(db, Materia(user_id=u.id, **d.model_dump()))
 
 @router.put("/materias/{id}")
@@ -25,6 +26,8 @@ def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=
     if not m.classroom_id:  # el nombre de una materia de Classroom no se cambia
         m.nombre = d.nombre
     m.modo = d.modo
+    if d.semestre_id:  # mover a otro semestre
+        m.semestre_id = mi_semestre(db, u, d.semestre_id).id
     return guardar(db, m)
 
 @router.delete("/materias/{id}")

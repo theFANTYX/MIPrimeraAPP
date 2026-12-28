@@ -1,7 +1,7 @@
 """Funciones de base de datos y permisos que usan varias rutas."""
 from fastapi import HTTPException
 from sqlalchemy import select
-from modelos.academico import Categoria, Materia
+from modelos.academico import Categoria, Materia, Semestre
 
 def fila(o):
     """Convierte un registro de la base en diccionario (JSON)."""
@@ -48,3 +48,9 @@ def valores(d, **kw):
 
 def igual(a, b):
     return a.strip().casefold() == b.strip().casefold()
+
+def mi_semestre(db, u, semestre_id) -> Semestre:
+    s = db.get(Semestre, semestre_id) if semestre_id else None
+    if not s or s.user_id != u.id:
+        raise HTTPException(404, "Semestre no encontrado")
+    return s

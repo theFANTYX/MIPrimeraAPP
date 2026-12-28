@@ -4,7 +4,7 @@ from servicios.consultas import fila, lista
 
 def promedios(materia, cats, tareas):
     """Escala 0-100.
-    real: solo lo calificado. esperado: calificado + lo que crees sacar.
+    real: solo lo calificado. esperado: calificado + lo que crees sacar (si no pones nada, vale 0).
     maximo: sacando 100 en lo pendiente. asegurado: lo pendiente vale 0."""
     grupos = [(c.id, c.porcentaje) for c in cats]
     resto = 100 - sum(p for _, p in grupos)
@@ -27,10 +27,9 @@ def promedios(materia, cats, tareas):
         total = pesos if normalizar else sum(p for _, p in grupos)
         return round(100 * suma / total, 2) if pesos else None
 
-    esperada = lambda t: t.calificacion if t.calificacion is not None else t.esperada
     pendiente = lambda v: lambda t: t.calificacion if t.calificacion is not None else v(t)
     return {"real": calcular(lambda t: t.calificacion),
-            "esperado": calcular(esperada),
+            "esperado": calcular(pendiente(lambda t: t.esperada or 0)),  # sin esperada = 0
             "maximo": calcular(pendiente(lambda t: t.puntos_max)),
             "asegurado": calcular(pendiente(lambda t: 0), normalizar=False),
             "tareas_que_no_cuentan": sum(t.categoria_id is None for t in tareas) if resto <= 0.001 else 0}

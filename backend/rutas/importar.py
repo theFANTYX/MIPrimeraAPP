@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from esquemas import ElegirCategorias, ElegirMaterias
 from modelos.academico import Categoria, Materia, Tarea
-from servicios.consultas import fila, igual, lista, mia, validar_categoria
+from servicios.consultas import fila, igual, lista, mi_semestre, mia, validar_categoria
 from servicios.google import datos
 
 router = APIRouter(prefix="/api")
@@ -38,9 +38,9 @@ def categoria_auto(cats, a):
     return next((c.id for c in cats if a["categoria"] and igual(c.nombre, a["categoria"])), None)
 
 @router.get("/importar/opciones")
-def opciones(u: User = Depends(usuario_actual), db=Depends(get_db)):
+def opciones(semestre_id: int, u: User = Depends(usuario_actual), db=Depends(get_db)):
     mias, ya = mis_materias(db, u), ligadas(db, u)
-    libres = [m for m in mias if not m.classroom_id]
+    libres = [m for m in mias if not m.classroom_id and m.semestre_id == semestre_id]
     nuevos = [{"id": c["id_externo"], "nombre": c["nombre"],
                "sugerida": next((m.id for m in libres if igual(m.nombre, c["nombre"])), None)}
               for c in traer(u, db, nuevo=True) if c["id_externo"] not in ya]
@@ -48,6 +48,7 @@ def opciones(u: User = Depends(usuario_actual), db=Depends(get_db)):
 
 @router.post("/importar/materias")
 def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    mi_semestre(db, u, d.semestre_id)
     cursos = traer(u, db)
     ya = ligadas(db, u)
     for c in cursos:
@@ -59,7 +60,7 @@ def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=D
             if m.classroom_id:
                 raise HTTPException(409, f"Elegiste dos veces la materia {m.nombre}")
         else:
-            m = Materia(user_id=u.id)
+            m = Materia(user_id=u.id, semestre_id=d.semestre_id)
             db.add(m)
         m.nombre, m.classroom_id = c["nombre"], cid  # el nombre lo manda Classroom
         db.flush()
