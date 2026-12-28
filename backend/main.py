@@ -1,5 +1,7 @@
 """Punto de entrada: arma la app y conecta las rutas."""
+import httpx
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 import modelos.academico, modelos.usuario  # registra las tablas
@@ -14,6 +16,10 @@ app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=c
                    max_age=60 * 60 * 24 * 30)  # sesión de 30 días
 for modulo in (auth, google, semestres, materias, categorias, tareas, importar):
     app.include_router(modulo.router)
+
+@app.exception_handler(httpx.HTTPError)
+def google_no_responde(request, error):
+    return JSONResponse({"detail": "Google no respondió. Intenta de nuevo."}, status_code=502)
 
 @app.get("/api/salud")
 def salud():

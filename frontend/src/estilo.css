@@ -10,3 +10,4 @@ a { color: var(--acento) }
 details, section, main > form { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; margin: 10px 0 }
 summary { cursor: pointer; font-size: 1.1rem }
 details div, section div { padding: 4px 0; border-bottom: 1px solid var(--borde) }
+.ocupado button { pointer-events: none; opacity: .5 } /* evita doble clic */

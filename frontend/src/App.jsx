@@ -29,7 +29,7 @@ export default function App() {
     catch (e) { setMsg(e.message); return false; }
   };
   return (
-    <main>
+    <main className={msg === "Cargando…" ? "ocupado" : ""}>
       <h1>Mis calificaciones</h1>
       <p role="status" style={{ position: "sticky", top: 0, background: "Canvas" }}>{msg}</p>
       {!user ? (

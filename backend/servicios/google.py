@@ -13,7 +13,7 @@ TOKEN = "https://oauth2.googleapis.com/token"
 cifrado = Fernet(base64.urlsafe_b64encode(hashlib.sha256(config.SECRET_KEY.encode()).digest()))
 
 def pedir_token(**datos):
-    r = httpx.post(TOKEN, data=dict(client_id=config.GOOGLE_ID, client_secret=config.GOOGLE_SECRET, **datos))
+    r = httpx.post(TOKEN, data=dict(client_id=config.GOOGLE_ID, client_secret=config.GOOGLE_SECRET, **datos), timeout=30)
     if r.is_error:
         raise HTTPException(401, "Vuelve a conectar Google Classroom")
     return r.json()
@@ -26,7 +26,7 @@ def leer(user: User, ruta: str, clave: str, **params):
     access = pedir_token(refresh_token=refresh, grant_type="refresh_token")["access_token"]
     items = []
     while True:
-        r = httpx.get(API + ruta, params=params, headers={"Authorization": f"Bearer {access}"})
+        r = httpx.get(API + ruta, params=params, headers={"Authorization": f"Bearer {access}"}, timeout=30)
         if r.is_error:
             raise HTTPException(502, f"Classroom respondió {r.status_code}")
         data = r.json()

@@ -1,21 +1,24 @@
 """Datos que puede mandar el frontend (se validan solos)."""
 from datetime import date
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-class SemestreIn(BaseModel):
+class Base(BaseModel):  # quita espacios: un nombre en blanco no es válido
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+class SemestreIn(Base):
     nombre: str = Field(min_length=1)
 
-class MateriaIn(BaseModel):
+class MateriaIn(Base):
     semestre_id: int | None = None
     nombre: str = Field(min_length=1)
     modo: Literal["puntos", "igual"] = "puntos"
 
-class CategoriaIn(BaseModel):
+class CategoriaIn(Base):
     nombre: str = Field(min_length=1)
     porcentaje: float = Field(ge=0, le=100)
 
-class TareaIn(BaseModel):
+class TareaIn(Base):
     titulo: str = Field(min_length=1)
     categoria_id: int | None = None
     puntos_max: float = Field(100, ge=0)

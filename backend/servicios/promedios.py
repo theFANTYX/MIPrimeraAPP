@@ -31,6 +31,7 @@ def promedios(materia, cats, tareas):
     return {"real": calcular(lambda t: t.calificacion),
             "esperado": calcular(pendiente(lambda t: t.esperada or 0)),  # sin esperada = 0
             "maximo": calcular(pendiente(lambda t: t.puntos_max)),
+            "minimo": calcular(pendiente(lambda t: 0)),  # para calcular tu meta
             "asegurado": calcular(pendiente(lambda t: 0), normalizar=False),
             "tareas_que_no_cuentan": sum(t.categoria_id is None for t in tareas) if resto <= 0.001 else 0}
 

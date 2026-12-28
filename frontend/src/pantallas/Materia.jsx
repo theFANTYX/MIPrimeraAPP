@@ -8,6 +8,16 @@ import { num } from "../util";
 export default function Materia({ m, hacer, semestres }) {
   const [paso, setPaso] = useState(null); // null, "faltan" o "resultado"
   const [faltan, setFaltan] = useState([]);
+  const [meta, setMeta] = useState("");
+  // Qué promedio necesitas en lo pendiente para llegar a tu meta
+  const necesario = () => {
+    if (p.maximo === null) return "Aún no hay actividades que cuenten.";
+    const x = Number(meta);
+    if (x <= p.minimo) return "Ya la tienes asegurada con las actividades registradas.";
+    if (x > p.maximo) return `No alcanza: lo máximo posible es ${p.maximo}.`;
+    return `Necesitas promediar ${(100 * (x - p.minimo) / (p.maximo - p.minimo)).toFixed(1)} en lo pendiente.`;
+  };
+  const editarCategoria = (c, cambios) => hacer(() => api(`/categorias/${c.id}`, { nombre: c.nombre, porcentaje: c.porcentaje, ...cambios }, "PUT"));
   const calcular = () => {
     const f = m.tareas.filter((t) => (t.calificacion === null && t.esperada === null) || (m.categorias.length > 0 && t.categoria_id === null));
     setFaltan(f.map((t) => t.id));
@@ -39,11 +49,16 @@ export default function Materia({ m, hacer, semestres }) {
         <button onClick={() => setPaso("resultado")}>Calcular así</button>
       </section>}
       {paso === "resultado" && <p><b>Promedio esperado: {p.esperado ?? "sin actividades que cuenten"}</b></p>}
+      <p><label>Quiero sacar <input type="number" min="0" max="100" style={{ width: 70 }} value={meta} onChange={(e) => setMeta(e.target.value)} /></label> {meta !== "" && necesario()}</p>
       <label>Semestre: <select value={m.semestre_id ?? ""} onChange={(e) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, semestre_id: Number(e.target.value) }, "PUT"))}>
         {semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
       </select></label>
       <h4>Categorías</h4>
-      {m.categorias.map((c) => <div key={c.id}>{c.nombre}: {c.porcentaje}% <button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>x</button></div>)}
+      {m.categorias.map((c) => <div key={`${c.id}-${c.nombre}-${c.porcentaje}`}>
+        <input defaultValue={c.nombre} onBlur={(e) => e.target.value !== c.nombre && editarCategoria(c, { nombre: e.target.value })} />
+        <input type="number" min="0" max="100" step="any" style={{ width: 70 }} defaultValue={c.porcentaje} onBlur={(e) => Number(e.target.value) !== c.porcentaje && editarCategoria(c, { porcentaje: Number(e.target.value) })} />%{" "}
+        <button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>x</button>
+      </div>)}
       <Form boton="Agregar" onSend={(d) => hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) }))}>
         <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required style={{ width: 60 }} />
       </Form>
