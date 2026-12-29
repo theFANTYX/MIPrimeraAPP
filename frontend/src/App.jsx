@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import { color } from "./util";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
 import Agenda from "./pantallas/Agenda";
@@ -12,6 +13,8 @@ export default function App() {
   const [materias, setMaterias] = useState([]);
   const [importando, setImportando] = useState(false);
   const [msg, setMsg] = useState("");
+  const [pestana, setPestana] = useState("materias");
+  const [abierta, setAbierta] = useState(null); // materia abierta
   const [semestres, setSemestres] = useState([]);
   const [elegido, setElegido] = useState(null);
   const cargar = async () => {
@@ -21,6 +24,7 @@ export default function App() {
   // semestre que se está viendo (por defecto, el más nuevo)
   const actual = semestres.find((s) => s.id === elegido) ?? semestres[semestres.length - 1];
   const delSemestre = materias.filter((m) => m.semestre_id === actual?.id);
+  const materia = delSemestre.find((m) => m.id === abierta);
   const notas = delSemestre.map((m) => m.promedios.real).filter((n) => n !== null);
   const entrar = async (u) => { setUser(u); await cargar(); };
   useEffect(() => { api("/auth/yo").then(entrar).catch(() => {}); }, []);
@@ -59,14 +63,21 @@ export default function App() {
           {user.classroom && <button onClick={() => setImportando(true)}>Importar de Classroom</button>}
         </p>}
         {importando && <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />}
-        <Agenda materias={delSemestre} entregar={(t) => hacer(() => api(`/tareas/${t.id}`, { entregada: true }, "PATCH"))} />
-        <Calendario todas={materias} semestres={semestres} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} />
-        <h3>Materias de {actual?.nombre}</h3>
-        {notas.length > 0 && <p>Promedio del semestre: <b>{(notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(2)}</b></p>}
-        {delSemestre.map((m) => <Materia key={m.id} m={m} hacer={hacer} semestres={semestres} />)}
-        <Form boton="Crear materia" onSend={(d) => hacer(() => api("/materias", { ...d, semestre_id: actual.id }))}>
-          <input name="nombre" placeholder="Nueva materia" required />
-        </Form>
+        <nav>{[["materias", "Materias"], ["calendario", "Calendario"]].map(([k, n]) =>
+          <button key={k} className={pestana === k ? "activa" : "suave"} onClick={() => { setPestana(k); setAbierta(null); }}>{n}</button>)}</nav>
+        {pestana === "calendario" ? <Calendario todas={materias} semestres={semestres} semestre={actual?.id} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} />
+          : materia ? <Materia key={materia.id} m={materia} hacer={hacer} semestres={semestres} volver={() => setAbierta(null)} /> : <>
+            <Agenda materias={delSemestre} hacer={hacer} api={api} />
+            {notas.length > 0 && <p>Promedio del semestre: <b>{(notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(2)}</b></p>}
+            <div className="rejilla">{delSemestre.map((m) => <button key={m.id} className="tarjeta" onClick={() => setAbierta(m.id)}>
+              <span className="banner" style={{ background: color(m.id) }}>{m.nombre}</span>
+              <span>{m.promedios.real ?? "Sin calificar"}</span>
+              <small>{m.tareas.filter((t) => !t.entregada && t.calificacion === null).length} pendientes</small>
+            </button>)}</div>
+            <Form boton="Crear materia" onSend={(d) => hacer(() => api("/materias", { ...d, semestre_id: actual.id }))}>
+              <input name="nombre" placeholder="Nueva materia" required />
+            </Form>
+          </>}
       </>}
     </main>
   );

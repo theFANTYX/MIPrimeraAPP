@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Cartas from "../componentes/Cartas";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
 import { api } from "../api";
@@ -10,8 +11,11 @@ export default function Importador({ hacer, cerrar, semestre }) {
   const [libres, setLibres] = useState([]);
   const [pendientes, setPendientes] = useState(null); // paso 2
   const [materias, setMaterias] = useState({}); // curso -> materia elegida
+  const [listo, setListo] = useState(false); // ya se muestran las cartas
   const [cats, setCats] = useState({}); // actividad -> categoría elegida
 
+  const conCategorias = (pendientes ?? []).filter((m) => m.categorias.length)
+    .flatMap((m) => m.actividades.map((a) => ({ ...a, materia: m.materia, categorias: m.categorias })));
   const guardar = async (categorias) => {
     await api("/importar/actividades", { categorias });
     cerrar();
@@ -40,20 +44,25 @@ export default function Importador({ hacer, cerrar, semestre }) {
       <button onClick={cerrar}>Cancelar</button>
       {pendientes ? <>
         <h3>Paso 2: organiza tus actividades</h3>
-        {pendientes.map((m) => <div key={m.id}>
-          <h4>{m.materia}</h4>
-          {m.categorias.length === 0 ? <p>Esta materia aún no tiene categorías, así que sus {m.actividades.length} actividades valdrán según sus puntos. Si quieres separarlas (tareas, exámenes…), crea categorías aquí; si no, solo guarda.</p>
-            : m.actividades.map((a) => <div key={a.id}>{a.titulo}{" "}
-              <select value={cats[a.id] ?? ""} onChange={(e) => setCats({ ...cats, [a.id]: num(e.target.value) })}><Cats cats={m.categorias} /></select>
-            </div>)}
+        {pendientes.filter((m) => !m.categorias.length).map((m) => <div key={m.id}>
+          <p>{m.materia} no tiene categorías. Crea una si quieres repartir sus actividades.</p>
           <Form boton="Crear categoría" onSend={(d) => hacer(async () => {
             const c = await api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) });
-            setPendientes((p) => p.map((x) => x.id === m.id ? { ...x, categorias: [...x.categorias, c] } : x));
+            setPendientes((p) => p.map((x) => x.id === m.id ? { ...x, categorias: [c] } : x));
           })}>
-            <input name="nombre" placeholder="Nueva categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required style={{ width: 70 }} />
+            <input name="nombre" placeholder="Nueva categoría" required /> <input name="porcentaje" type="number" min="0" max="100" placeholder="%" required />
           </Form>
         </div>)}
-        <button onClick={() => hacer(() => guardar(cats), "Importado")}>Guardar todo</button>
+        {listo ? <Cartas items={conCategorias} cancelar={cerrar}
+          alTerminar={(r) => hacer(() => guardar(Object.fromEntries(r)), "Importado")}
+          render={(a) => <><h3>{a.titulo}</h3><p>{a.materia}</p>
+            <select value={cats[a.id] ?? ""} onChange={(e) => setCats({ ...cats, [a.id]: num(e.target.value) })}><Cats cats={a.categorias} /></select></>}
+          acciones={{
+            izq: { texto: "Sin categoría", hacer: (a) => [a.id, null] },
+            arriba: { texto: "Saltar" },
+            der: { texto: "Usar la elegida", hacer: (a) => [a.id, cats[a.id] ?? null] },
+          }} />
+          : <button onClick={() => (conCategorias.length ? setListo(true) : hacer(() => guardar({}), "Importado"))}>Continuar</button>}
       </> : cursos && <>
         <h3>Paso 1: ¿ya tenías alguna de estas materias?</h3>
         {cursos.map((c) => <div key={c.id}>{c.nombre}{" "}

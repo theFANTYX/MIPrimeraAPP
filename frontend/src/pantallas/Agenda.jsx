@@ -1,27 +1,21 @@
-// Lo que falta por entregar en el semestre (manual o importado)
-const vence = (f) => new Date(f.includes("T") ? f : `${f}T23:59:00`);
+// Pendientes del semestre, revisados carta por carta
+import { useState } from "react";
+import Cartas from "../componentes/Cartas";
+import { corta } from "../util";
 
-export default function Agenda({ materias, entregar }) {
-  const pendientes = materias
-    .flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
+export default function Agenda({ materias, hacer, api }) {
+  const [abierto, setAbierto] = useState(false);
+  const lista = materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
     .filter((t) => !t.entregada && t.calificacion === null)
     .sort((a, b) => (a.fecha ?? "9999").localeCompare(b.fecha ?? "9999"));
-  const grupos = [
-    ["Atrasadas", pendientes.filter((t) => t.fecha && vence(t.fecha) < new Date())],
-    ["Próximas", pendientes.filter((t) => t.fecha && vence(t.fecha) >= new Date())],
-    ["Sin fecha", pendientes.filter((t) => !t.fecha)],
-  ];
-  return (
-    <details open>
-      <summary><b>Pendientes ({pendientes.length})</b></summary>
-      {grupos.map(([nombre, lista]) => lista.length > 0 && <div key={nombre}>
-        <h4>{nombre}</h4>
-        {lista.map((t) => <div key={t.id}>
-          {t.fecha && vence(t.fecha).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })} · {t.titulo} ({t.materia}){" "}
-          {t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir </a>}
-          <button onClick={() => entregar(t)}>Ya la entregué</button>
-        </div>)}
-      </div>)}
-    </details>
-  );
+  const fin = (cambios) => { setAbierto(false); hacer(async () => { for (const c of cambios) await c(); }, "Guardado"); };
+
+  if (!abierto) return <button className="suave" disabled={!lista.length} onClick={() => setAbierto(true)}>Revisar pendientes ({lista.length})</button>;
+  return <Cartas items={lista} cancelar={() => setAbierto(false)} alTerminar={fin}
+    render={(t) => <><h3>{t.titulo}</h3><p>{t.materia}</p><p>{corta(t.fecha)}</p>{t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir en Classroom</a>}</>}
+    acciones={{
+      izq: { texto: "Sigue pendiente" },
+      arriba: { texto: "Después" },
+      der: { texto: "Ya la entregué", hacer: (t) => () => api(`/tareas/${t.id}`, { entregada: true }, "PATCH") },
+    }} />;
 }

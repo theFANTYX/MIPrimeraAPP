@@ -1,4 +1,7 @@
 // Ayudas pequeñas
-
 // "" del formulario se guarda como null (sin dato)
 export const num = (v) => (v === "" ? null : Number(v));
+export const clave = (d) => d.toLocaleDateString("en-CA"); // AAAA-MM-DD local
+export const dia = (f) => (!f ? "" : f.includes("T") ? clave(new Date(f)) : f);
+export const corta = (f) => (f ? new Date(`${dia(f)}T12:00`).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "Sin fecha");
+export const color = (id) => `hsl(${(id * 137 + 215) % 360} 55% 40%)`; // color fijo por materia
