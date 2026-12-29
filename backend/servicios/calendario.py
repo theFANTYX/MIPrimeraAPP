@@ -9,7 +9,7 @@ from servicios.google import cifrado, pedir_token
 
 API = "https://www.googleapis.com/calendar/v3/calendars"
 
-def evento(t: Tarea, materia: str):
+def evento(t: Tarea, materia: str, materia_id: int, aviso: int | None):
     if "T" in t.fecha:  # con hora (viene de Classroom, en UTC)
         inicio = datetime.fromisoformat(t.fecha.replace("Z", "+00:00"))
         inicio_, fin = {"dateTime": inicio.isoformat()}, {"dateTime": (inicio + timedelta(minutes=30)).isoformat()}
@@ -18,9 +18,12 @@ def evento(t: Tarea, materia: str):
         inicio_, fin = {"date": t.fecha}, {"date": str(dia + timedelta(days=1))}
     return {"id": f"tarea{t.id}", "status": "confirmed", "start": inicio_, "end": fin,
             "summary": ("✔ " if t.entregada else "") + f"{t.titulo} ({materia})",
-            "description": t.enlace or ""}
+            "description": t.enlace or "",
+            "colorId": str(materia_id % 11 + 1),  # un color por materia
+            "reminders": {"useDefault": False, "overrides":
+                          [] if aviso is None else [{"method": "popup", "minutes": aviso}]}}
 
-def sincronizar(u: User, db):
+def sincronizar(u: User, db, aviso: int | None):
     if not u.google_token:
         raise HTTPException(400, "Conecta tu cuenta de Google primero")
     token = pedir_token(refresh_token=cifrado.decrypt(u.google_token.encode()).decode(),
@@ -40,11 +43,12 @@ def sincronizar(u: User, db):
             cal = db.merge(CalendarioApp(user_id=u.id, calendar_id=nuevo["id"]))
             db.commit()
         eventos = f"{API}/{cal.calendar_id}/events"
-        filas = db.execute(select(Tarea, Materia.nombre).join(Materia, Materia.id == Tarea.materia_id)
-                           .where(Materia.user_id == u.id, Tarea.fecha.is_not(None))).all()
+        filas = db.execute(select(Tarea, Materia.nombre, Materia.id).join(Materia, Materia.id == Tarea.materia_id)
+                           .where(Materia.user_id == u.id, Tarea.fecha.is_not(None),
+                                  Tarea.externo_id.is_(None))).all()  # Classroom ya pone las suyas
         actuales = set()
-        for t, materia in filas:
-            e = evento(t, materia)
+        for t, materia, materia_id in filas:
+            e = evento(t, materia, materia_id, aviso)
             actuales.add(e["id"])
             r = web.put(f"{eventos}/{e['id']}", json=e)
             if r.status_code == 404:

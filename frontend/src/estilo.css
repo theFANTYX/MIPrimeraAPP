@@ -11,3 +11,7 @@ details, section, main > form { background: var(--tarjeta); border: 1px solid va
 summary { cursor: pointer; font-size: 1.1rem }
 details div, section div { padding: 4px 0; border-bottom: 1px solid var(--borde) }
 .ocupado button { pointer-events: none; opacity: .5 } /* evita doble clic */
+.mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px }
+.mes span { min-height: 52px; font-size: .8rem }
+.mes span.hoy { outline: 2px solid var(--acento) }
+.mes small { display: block; background: var(--acento); color: #fff; border-radius: 4px; padding: 1px 3px; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }

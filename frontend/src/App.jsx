@@ -3,6 +3,7 @@ import { api } from "./api";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
 import Agenda from "./pantallas/Agenda";
+import Calendario from "./pantallas/Calendario";
 import Materia from "./pantallas/Materia";
 
 // Pantalla principal: sesión y lista de materias
@@ -59,10 +60,7 @@ export default function App() {
         </p>}
         {importando && <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />}
         <Agenda materias={delSemestre} entregar={(t) => hacer(() => api(`/tareas/${t.id}`, { entregada: true }, "PATCH"))} />
-        {user.classroom && <p>
-          <button onClick={() => hacer(() => api("/calendario/sincronizar", null, "POST"), "Calendario actualizado")}>Enviar fechas a Google Calendar</button>{" "}
-          <a href="https://calendar.google.com" target="_blank" rel="noreferrer">Ver mi calendario</a>
-        </p>}
+        <Calendario materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} />
         <h3>Materias de {actual?.nombre}</h3>
         {notas.length > 0 && <p>Promedio del semestre: <b>{(notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(2)}</b></p>}
         {delSemestre.map((m) => <Materia key={m.id} m={m} hacer={hacer} semestres={semestres} />)}
