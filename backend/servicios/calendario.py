@@ -1,4 +1,5 @@
 """Google Calendar: copia las fechas de entrega a un calendario propio de la app."""
+import hashlib, json
 from datetime import date, datetime, timedelta
 import httpx
 from fastapi import HTTPException
@@ -43,25 +44,50 @@ def sincronizar(u: User, db, aviso: int | None):
             cal = db.merge(CalendarioApp(user_id=u.id, calendar_id=nuevo["id"]))
             db.commit()
         eventos = f"{API}/{cal.calendar_id}/events"
-        filas = db.execute(select(Tarea, Materia.nombre, Materia.id).join(Materia, Materia.id == Tarea.materia_id)
-                           .where(Materia.user_id == u.id, Tarea.fecha.is_not(None),
-                                  Tarea.externo_id.is_(None))).all()  # Classroom ya pone las suyas
-        actuales = set()
-        for t, materia, materia_id in filas:
-            e = evento(t, materia, materia_id, aviso)
-            actuales.add(e["id"])
-            r = web.put(f"{eventos}/{e['id']}", json=e)
-            if r.status_code == 404:
-                r = web.post(eventos, json=e)
-            revisar(r)
-        # Quita eventos de tareas que ya borraste
-        pagina = {}
+
+        # 1) Qué hay ya en el calendario
+        existentes, pagina = {}, {}
         while True:
             datos = revisar(web.get(eventos, params={"maxResults": 2500, **pagina}))
-            for e in datos.get("items", []):
-                if e["id"].startswith("tarea") and e["id"] not in actuales:
-                    revisar(web.delete(f"{eventos}/{e['id']}"))
+            existentes.update({e["id"]: e for e in datos.get("items", [])})
             if "nextPageToken" not in datos:
                 break
             pagina = {"pageToken": datos["nextPageToken"]}
-    return {"eventos": len(actuales)}
+
+        # 2) Qué debería haber
+        filas = db.execute(select(Tarea, Materia.nombre, Materia.id)
+                           .join(Materia, Materia.id == Tarea.materia_id)
+                           .where(Materia.user_id == u.id, Tarea.fecha.is_not(None))
+                           .order_by(Tarea.id)).all()
+        clave = lambda t: (t.materia_id, t.titulo.strip().casefold(), t.fecha[:10])
+        vistas = {clave(t) for t, _, _ in filas if t.externo_id}  # las pone Classroom
+        cuenta = {"nuevos": 0, "actualizados": 0, "sin_cambios": 0, "quitados": 0, "repetidas": 0}
+        actuales = set()
+        for t, materia, materia_id in filas:
+            if t.externo_id:
+                continue
+            if clave(t) in vistas:  # misma materia, título y día: no se sube dos veces
+                cuenta["repetidas"] += 1
+                continue
+            vistas.add(clave(t))
+            e = evento(t, materia, materia_id, aviso)
+            actuales.add(e["id"])
+            # La "huella" cambia solo si cambió algo de la tarea
+            huella = hashlib.sha256(json.dumps(e, sort_keys=True).encode()).hexdigest()
+            anterior = existentes.get(e["id"])
+            if anterior and anterior.get("extendedProperties", {}).get("private", {}).get("huella") == huella:
+                cuenta["sin_cambios"] += 1
+                continue
+            e["extendedProperties"] = {"private": {"huella": huella}}
+            r = web.put(f"{eventos}/{e['id']}", json=e)  # actualiza (o revive uno borrado)
+            if r.status_code == 404:
+                r = web.post(eventos, json=e)
+            revisar(r)
+            cuenta["actualizados" if anterior else "nuevos"] += 1
+
+        # 3) Quita eventos de tareas borradas, repetidas o sin fecha
+        for i in existentes:
+            if i.startswith("tarea") and i not in actuales:
+                revisar(web.delete(f"{eventos}/{i}"))
+                cuenta["quitados"] += 1
+    return cuenta

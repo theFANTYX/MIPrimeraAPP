@@ -27,7 +27,7 @@ export default function App() {
   // Ejecuta una acción, muestra mensajes y vuelve a leer las materias
   const hacer = async (fn, listo = "") => {
     setMsg("Cargando…");
-    try { await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(listo); return true; }
+    try { const texto = await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(typeof texto === "string" ? texto : listo); return true; }
     catch (e) { setMsg(e.message); return false; }
   };
   return (

@@ -18,10 +18,12 @@ export default function Calendario({ materias, conectado, hacer, api }) {
 
   const subir = () => hacer(async () => {
     for (const [id, fecha] of Object.entries(fechas)) if (fecha) await api(`/tareas/${id}`, { fecha }, "PATCH");
-    await api("/calendario/sincronizar", { aviso: aviso === "" ? null : Number(aviso) });
+    const r = await api("/calendario/sincronizar", { aviso: aviso === "" ? null : Number(aviso) });
     setPreguntar(false);
     setFechas({});
-  }, "Calendario actualizado");
+    return `Calendario: ${r.nuevos} nuevos, ${r.actualizados} actualizados, ${r.sin_cambios} sin cambios, ${r.quitados} quitados` +
+      (r.repetidas ? `. ${r.repetidas} repetidas no se subieron.` : ".");
+  });
 
   return (
     <details open>
