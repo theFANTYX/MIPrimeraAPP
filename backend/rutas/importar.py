@@ -8,7 +8,7 @@ import time
 from fastapi import HTTPException
 from sqlalchemy import select
 from esquemas import ElegirCategorias, ElegirMaterias
-from modelos.academico import Categoria, Materia, Tarea
+from modelos.academico import Cambio, Categoria, Materia, Tarea
 from servicios.consultas import fila, igual, lista, mi_semestre, mia, validar_categoria
 from servicios.google import datos
 
@@ -103,6 +103,8 @@ def importar_actividades(d: ElegirCategorias, u: User = Depends(usuario_actual),
         cats, tareas = lista(db, Categoria, m.id), list(lista(db, Tarea, m.id))
         for a in c["actividades"]:
             t = buscar(tareas, a)
+            nueva = not t
+            antes = None if nueva else (t.titulo, t.fecha, t.calificacion)
             if not t:
                 t = Tarea(materia_id=m.id, categoria_id=categoria_auto(cats, a))
                 db.add(t)
@@ -114,9 +116,20 @@ def importar_actividades(d: ElegirCategorias, u: User = Depends(usuario_actual),
             t.puntos_max = a["puntos_maximos"] or 0  # 0 = no cuenta para el promedio
             t.fecha = a["fecha_entrega"]
             t.enlace, t.tarde = a["enlace"], a["tarde"]
-            if a["estado"]:
-                t.entregada = a["estado"] in ("TURNED_IN", "RETURNED")
+            # Solo Classroom "entrega" o "des-entrega"; lo que marcaste tú se respeta
+            if a["estado"] in ("TURNED_IN", "RETURNED"):
+                t.entregada = True
+            elif a["estado"] == "RECLAIMED_BY_STUDENT":
+                t.entregada = False
             if a["calificacion"] is not None:  # nunca borra lo que ya tenías
                 t.calificacion = a["calificacion"]
+            # Anota qué cambió para "Revisar cambios"
+            notas = ["Actividad nueva"] if nueva else [texto for distinto, texto in (
+                (antes[0] != t.titulo, "Cambió el nombre"),
+                (antes[1] != t.fecha, "Cambió la fecha"),
+                (antes[2] != t.calificacion, f"Calificación: {t.calificacion}")) if distinto]
+            if notas:
+                db.flush()
+                db.merge(Cambio(tarea_id=t.id, texto=". ".join(notas)))
     db.commit()
     return {"ok": True}

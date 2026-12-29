@@ -1,0 +1,20 @@
+// Menú ⋮ de una materia: color, nombre, semestre y borrar
+import { api } from "../api";
+
+const COLORES = ["#1f5c99", "#9e2b3c", "#2e7d5b", "#7a4fa3", "#b5651d", "#00798c", "#c2417a", "#4a5568"];
+
+export default function MenuMateria({ m, semestres, hacer, despues }) {
+  const editar = (c) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, ...c }, "PUT"));
+  return (
+    <details className="menu" name="menu">
+      <summary aria-label={`Opciones de ${m.nombre}`}>⋮</summary>
+      <div>
+        <span>Color</span>
+        <span className="colores">{COLORES.map((c) => <button key={c} aria-label={`Color ${c}`} style={{ background: c }} onClick={(e) => { e.currentTarget.closest("details").open = false; editar({ color: c }); }} />)}</span>
+        {!m.classroom_id && <button className="suave" onClick={() => { const n = prompt("Nuevo nombre", m.nombre); if (n?.trim()) editar({ nombre: n }); }}>Cambiar nombre</button>}
+        <label>Semestre <select value={m.semestre_id ?? ""} onChange={(e) => editar({ semestre_id: Number(e.target.value) })}>{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
+        <button className="suave" onClick={() => confirm(`¿Borrar ${m.nombre}?`) && hacer(async () => { await api(`/materias/${m.id}`, null, "DELETE"); despues?.(); })}>Borrar materia</button>
+      </div>
+    </details>
+  );
+}

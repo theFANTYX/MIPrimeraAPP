@@ -17,6 +17,7 @@ class Materia(Base):
     modo: Mapped[str] = mapped_column(default="puntos")  # "puntos" o "igual"
     classroom_id: Mapped[str | None]
     semestre_id: Mapped[int | None]
+    color: Mapped[str | None]
 
 class Categoria(Base):
     __tablename__ = "categorias"
@@ -58,3 +59,9 @@ class TareaGoogle(Base):
     titulo: Mapped[str]
     fecha: Mapped[str | None]
     completada: Mapped[bool]
+
+class Cambio(Base):
+    """Algo nuevo o distinto que llegó de Classroom y falta revisar."""
+    __tablename__ = "cambios"
+    tarea_id: Mapped[int] = mapped_column(primary_key=True)
+    texto: Mapped[str]

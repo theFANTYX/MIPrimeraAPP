@@ -64,3 +64,27 @@ nav button { flex: 1; border-radius: 8px 8px 0 0; margin: 0 }
 .acceso label { display: grid; gap: 4px }
 .acceso input { padding: 12px; margin: 0 }
 .acceso p { margin: 0; min-height: 1.2em; text-align: center }
+/* Título del semestre */
+.titulo { flex: 1; display: flex; align-items: center; gap: 4px }
+.barra .titulo h1 { flex: 0 1 auto }
+.titulo .menu summary { padding: 4px 8px }
+.titulo .menu > div { left: -90px; right: auto }
+.barra { flex-wrap: wrap }
+/* Tarjetas con menú */
+.tarjeta { position: relative; overflow: visible; padding: 0 }
+.tarjeta > button { width: 100%; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding: 0 0 12px; background: none; border: 0; color: inherit; text-align: left }
+.tarjeta > button > span, .tarjeta > button > small { padding: 4px 14px }
+.tarjeta .banner { border-radius: 11px 11px 0 0; padding: 14px 44px 14px 14px }
+.tarjeta > .menu { position: absolute; top: 6px; right: 4px; color: #fff }
+article .banner { position: relative; padding-right: 48px }
+article .banner > .menu { position: absolute; top: 8px; right: 6px }
+.menu > div { color: var(--texto); font-size: 1rem; font-weight: 400; gap: 6px }
+.colores { display: flex; flex-wrap: wrap; gap: 4px }
+.colores button { width: 40px; height: 32px; margin: 0; border-color: var(--borde) }
+/* Promedios del semestre */
+.promedios { text-align: center; background: var(--acento); color: #fff; border-radius: 16px; padding: 16px; margin: 10px 0 }
+.promedios p { margin: 0 }
+.promedios strong { font-size: 3.5rem }
+.promedios > div { display: flex; justify-content: space-around; margin: 8px 0 }
+.promedios span { display: grid }
+.promedios b { font-size: 1.4rem }

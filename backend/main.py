@@ -8,14 +8,14 @@ import modelos.academico, modelos.usuario  # registra las tablas
 from nucleo import config
 from nucleo.db import Base, actualizar_tablas, engine
 from rutas import auth, categorias, google, importar, materias, semestres, tareas
-from rutas import calendario
+from rutas import calendario, cambios
 
 Base.metadata.create_all(engine)
 actualizar_tablas()
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=config.PROD,
                    max_age=60 * 60 * 24 * 30)  # sesión de 30 días
-for modulo in (auth, google, semestres, materias, categorias, tareas, importar, calendario):
+for modulo in (auth, google, semestres, materias, categorias, tareas, importar, calendario, cambios):
     app.include_router(modulo.router)
 
 @app.exception_handler(httpx.HTTPError)

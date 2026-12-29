@@ -26,6 +26,8 @@ def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=
     if not m.classroom_id:  # el nombre de una materia de Classroom no se cambia
         m.nombre = d.nombre
     m.modo = d.modo
+    if d.color:
+        m.color = d.color
     if d.semestre_id:  # mover a otro semestre
         m.semestre_id = mi_semestre(db, u, d.semestre_id).id
     return guardar(db, m)

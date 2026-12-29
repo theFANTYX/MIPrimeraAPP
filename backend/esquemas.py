@@ -11,6 +11,7 @@ class SemestreIn(Base):
 
 class MateriaIn(Base):
     semestre_id: int | None = None
+    color: str | None = Field(None, pattern="^#[0-9a-fA-F]{6}$")
     nombre: str = Field(min_length=1)
     modo: Literal["puntos", "igual"] = "puntos"
 

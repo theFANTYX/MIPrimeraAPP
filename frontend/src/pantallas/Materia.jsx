@@ -1,5 +1,6 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
 import { useState } from "react";
+import MenuMateria from "../componentes/MenuMateria";
 import Agenda from "./Agenda";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
@@ -36,15 +37,35 @@ export default function Materia({ m, hacer, semestres, volver }) {
   const grupos = [...m.categorias, { id: null, nombre: "Sin categoría" }];
   const faltan = m.tareas.filter((t) => t.calificacion === null && t.esperada === null);
 
+  const t = m.tareas.find((x) => x.id === abierta);
+  if (t) return (
+    <article>
+      <button className="suave" onClick={() => setAbierta(null)}>‹ {m.nombre}</button>
+      <header className="banner" style={{ background: color(m) }}><h2>{t.titulo}</h2><p>{t.calificacion ?? "–"} / {t.puntos_max}, {corta(t.fecha)}</p></header>
+      <div className="panel detalle">
+              <label>Nombre {campo(t, "titulo", "text", !!t.externo_id)}</label>
+              <label>Calificación {campo(t, "calificacion", "number")}</label>
+              <label>Creo que sacaré {campo(t, "esperada", "number")}</label>
+              <label>Puntos {campo(t, "puntos_max", "number", !!t.externo_id)}</label>
+              <label>Fecha {campo(t, "fecha", "date")}</label>
+              <label><input type="checkbox" checked={!!t.entregada} onChange={(e) => cambiar(t, { entregada: e.target.checked })} /> Entregada{t.tarde ? " (tarde)" : ""}</label>
+              {t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir actividad</a>}
+        <label>Categoría <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select></label>
+      </div>
+    </article>
+  );
+
   return (
     <article>
       <button className="suave" onClick={volver}>‹ Materias</button>
-      <header className="banner" style={{ background: color(m.id) }}>
+      <header className="banner" style={{ background: color(m) }}>
+        <MenuMateria m={m} semestres={semestres} hacer={hacer} despues={volver} />
         <h2>{m.nombre}</h2><p>Calificación: {p.real ?? "sin calificar"}</p>
       </header>
 
       <div className="acciones">
         {boton("nueva", "+ Actividad")}
+        {boton("categoria", "+ Categoría")}
         <Agenda materias={[m]} hacer={hacer} api={api} />
         {boton("promedios", "Promedios y meta")}
         {boton("ajustes", "Ajustes")}
@@ -53,6 +74,11 @@ export default function Materia({ m, hacer, semestres, volver }) {
       <Form boton="Agregar actividad" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null }))}>
         <input name="titulo" placeholder="Nueva actividad" required /> <input name="max" type="number" min="0" step="any" defaultValue="100" required aria-label="Puntos" /> <input name="fecha" type="date" /> <select name="cat"><Cats cats={m.categorias} /></select>
       </Form>
+      </div>}
+      {panel === "categoria" && <div className="panel">
+        <Form boton="Agregar categoría" onSend={(d) => hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) }))}>
+          <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required />
+        </Form>
       </div>}
       {panel === "promedios" && <div className="panel">
         <p>Máximo posible: {p.maximo ?? "-"}. Asegurado: {p.asegurado ?? "-"}.</p>
@@ -71,12 +97,7 @@ export default function Materia({ m, hacer, semestres, volver }) {
           <input type="number" min="0" max="100" defaultValue={c.porcentaje} onBlur={(e) => Number(e.target.value) !== c.porcentaje && editarCat(c, { porcentaje: Number(e.target.value) })} />
           <Menu><button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>
         </div>)}
-        <Form boton="Agregar categoría" onSend={(d) => hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) }))}>
-          <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required />
-        </Form>
         <label>Cálculo <select value={m.modo} onChange={(e) => editarMateria({ modo: e.target.value })}><option value="puntos">por puntos</option><option value="igual">todas valen igual</option></select></label>
-        <label>Semestre <select value={m.semestre_id ?? ""} onChange={(e) => editarMateria({ semestre_id: Number(e.target.value) })}>{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
-        <button onClick={() => borrar(`/materias/${m.id}`, m.nombre, volver)}>Borrar materia</button>
       </div>}
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
@@ -86,24 +107,14 @@ export default function Materia({ m, hacer, semestres, volver }) {
           {!tareas.length && <p>Sin actividades.</p>}
           {tareas.map((t) => <div key={t.id} className="actividad">
             <div className="fila">
-              <button className="renglon" onClick={() => setAbierta(abierta === t.id ? null : t.id)}>
+              <button className="renglon" onClick={() => setAbierta(t.id)}>
                 <span>{t.titulo}</span><span>{t.calificacion ?? "–"} / {t.puntos_max}</span><small>{corta(t.fecha)}</small>
               </button>
               <Menu>
-                <button onClick={() => setAbierta(t.id)}>Editar</button>
                 <label>Mover a <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select></label>
                 <button onClick={() => borrar(`/tareas/${t.id}`, t.titulo)}>Borrar</button>
               </Menu>
             </div>
-            {abierta === t.id && <div className="detalle">
-              <label>Nombre {campo(t, "titulo", "text", !!t.externo_id)}</label>
-              <label>Calificación {campo(t, "calificacion", "number")}</label>
-              <label>Creo que sacaré {campo(t, "esperada", "number")}</label>
-              <label>Puntos {campo(t, "puntos_max", "number", !!t.externo_id)}</label>
-              <label>Fecha {campo(t, "fecha", "date")}</label>
-              <label><input type="checkbox" checked={!!t.entregada} onChange={(e) => cambiar(t, { entregada: e.target.checked })} /> Entregada{t.tarde ? " (tarde)" : ""}</label>
-              {t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir actividad</a>}
-            </div>}
           </div>)}
         </section>;
       })}
