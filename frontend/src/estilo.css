@@ -18,7 +18,7 @@ nav { display: flex; border-bottom: 2px solid var(--borde); margin: 12px 0 }
 .banner { align-self: stretch; color: #fff; border-radius: 12px; padding: 14px; font-size: 1.2rem; font-weight: 600 }
 .tarjeta .banner { min-height: 100px; border-radius: 0; padding: 14px }
 .banner h2, .banner p { margin: 4px 0 }
-section, .caja, main form { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; margin: 12px 0 }
+section, .panel, main form { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; margin: 12px 0 }
 section h3 { margin: 0 0 6px; color: var(--acento) }
 summary { cursor: pointer }
 .actividad { border-top: 1px solid var(--borde) }
@@ -38,3 +38,29 @@ summary { cursor: pointer }
 .dia.sel { outline: 3px solid var(--acento) }
 .dia small { color: #fff; border-radius: 3px; padding: 1px 3px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .7rem }
 .ocupado button { pointer-events: none; opacity: .5 } /* evita doble clic */
+/* Barra superior y cuenta */
+.barra { display: flex; align-items: center; gap: 8px }
+.barra h1 { flex: 1; font-size: 1.25rem; margin: 0 }
+.boton { background: var(--acento); color: #fff; border-radius: 6px; padding: 8px 14px; text-decoration: none }
+.perfil summary { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; padding: 0; background: var(--acento); color: #fff; font-weight: 700 }
+.perfil > div { padding: 12px; gap: 8px; overflow-wrap: anywhere }
+.aviso { min-height: 1.2em; margin: 6px 0; font-size: .9rem }
+.semestre { display: flex; align-items: center; gap: 6px }
+.semestre select { font-weight: 600; border-radius: 20px }
+.redondo { width: 36px; height: 36px; border-radius: 50%; padding: 0 }
+button.enlace { background: none; border: 0; color: var(--acento); text-decoration: underline }
+nav button { flex: 1; border-radius: 8px 8px 0 0; margin: 0 }
+/* Botones de cada materia */
+.acciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 }
+.acciones > * { margin: 0 }
+.acciones .mazo { order: 1; width: 100% }
+.panel label { display: block; margin: 8px 0 }
+.panel form { border: 0; padding: 0; margin: 0 }
+/* Acceso */
+.acceso { min-height: 100vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; padding: 16px }
+.portada { max-width: 340px; padding: 32px; border-radius: 20px; background: var(--acento); color: #fff }
+.acceso form { width: 100%; max-width: 360px; display: grid; gap: 10px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 24px }
+.acceso h2 { margin: 0 }
+.acceso label { display: grid; gap: 4px }
+.acceso input { padding: 12px; margin: 0 }
+.acceso p { margin: 0; min-height: 1.2em; text-align: center }

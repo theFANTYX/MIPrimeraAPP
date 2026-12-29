@@ -3,6 +3,7 @@ import { api } from "./api";
 import { color } from "./util";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
+import Acceso from "./pantallas/Acceso";
 import Agenda from "./pantallas/Agenda";
 import Calendario from "./pantallas/Calendario";
 import Materia from "./pantallas/Materia";
@@ -24,6 +25,7 @@ export default function App() {
   // semestre que se está viendo (por defecto, el más nuevo)
   const actual = semestres.find((s) => s.id === elegido) ?? semestres[semestres.length - 1];
   const delSemestre = materias.filter((m) => m.semestre_id === actual?.id);
+  const [nuevoSem, setNuevoSem] = useState(false);
   const materia = delSemestre.find((m) => m.id === abierta);
   const notas = delSemestre.map((m) => m.promedios.real).filter((n) => n !== null);
   const entrar = async (u) => { setUser(u); await cargar(); };
@@ -34,34 +36,36 @@ export default function App() {
     try { const texto = await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(typeof texto === "string" ? texto : listo); return true; }
     catch (e) { setMsg(e.message); return false; }
   };
+  if (!user) return <Acceso msg={msg} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
+  const salir = () => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); });
   return (
     <main className={msg === "Cargando…" ? "ocupado" : ""}>
-      <h1>Mis calificaciones</h1>
-      <p role="status" style={{ position: "sticky", top: 0, background: "Canvas" }}>{msg}</p>
-      {!user ? (
-        <form onSubmit={(e) => {
-          e.preventDefault();
-          const d = Object.fromEntries(new FormData(e.currentTarget));
-          const ruta = e.nativeEvent.submitter.value;
-          hacer(async () => entrar(await api(ruta, d)));
-        }}>
-          <input name="email" type="email" placeholder="correo" required /> <input name="password" type="password" placeholder="contraseña" required />{" "}
-          <button value="/auth/login">Entrar</button> <button value="/auth/registro">Crear cuenta</button>
-        </form>
-      ) : <>
-        <p>{user.email} <button onClick={() => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); })}>Salir</button></p>
-        <p><label>Semestre: <select value={actual?.id ?? ""} onChange={(e) => { setElegido(Number(e.target.value)); setImportando(false); }}>
-          {semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-        </select></label>{" "}
-          {actual && delSemestre.length === 0 && semestres.length > 1 && <button onClick={() => hacer(async () => { await api(`/semestres/${actual.id}`, null, "DELETE"); setElegido(null); })}>Borrar semestre vacío</button>}
-        </p>
-        <Form boton="Crear semestre" onSend={(d) => hacer(async () => setElegido((await api("/semestres", d)).id))}>
-          <input name="nombre" placeholder="Nuevo semestre" required />
-        </Form>
-        {user.classroom_activo && <p>
-          <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>{" "}
-          {user.classroom && <button onClick={() => setImportando(true)}>Importar de Classroom</button>}
-        </p>}
+      <header className="barra">
+        <h1>Mis calificaciones</h1>
+        {user.classroom_activo && (user.classroom
+          ? <button onClick={() => setImportando(true)}>Importar Classroom</button>
+          : <a className="boton" href="/api/google/conectar">Conectar Google</a>)}
+        <details className="menu perfil">
+          <summary aria-label="Mi cuenta">{user.email[0].toUpperCase()}</summary>
+          <div>
+            <small>{user.email}</small>
+            {user.classroom_activo && <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
+            <button className="suave" onClick={salir}>Salir</button>
+          </div>
+        </details>
+      </header>
+      <p role="status" className="aviso">{msg}</p>
+      <>
+        <div className="semestre">
+          <select aria-label="Semestre" value={actual?.id ?? ""} onChange={(e) => { setElegido(Number(e.target.value)); setImportando(false); setAbierta(null); }}>
+            {semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+          </select>
+          <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}>+</button>
+          {actual && delSemestre.length === 0 && semestres.length > 1 && <button className="enlace" onClick={() => hacer(async () => { await api(`/semestres/${actual.id}`, null, "DELETE"); setElegido(null); })}>Borrar semestre vacío</button>}
+        </div>
+        {nuevoSem && <Form boton="Crear semestre" onSend={(d) => hacer(async () => { setElegido((await api("/semestres", d)).id); setNuevoSem(false); })}>
+          <input name="nombre" placeholder="Nombre del semestre" required autoFocus />
+        </Form>}
         {importando && <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />}
         <nav>{[["materias", "Materias"], ["calendario", "Calendario"]].map(([k, n]) =>
           <button key={k} className={pestana === k ? "activa" : "suave"} onClick={() => { setPestana(k); setAbierta(null); }}>{n}</button>)}</nav>
@@ -78,7 +82,7 @@ export default function App() {
               <input name="nombre" placeholder="Nueva materia" required />
             </Form>
           </>}
-      </>}
+      </>
     </main>
   );
 }

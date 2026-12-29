@@ -1,5 +1,6 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
 import { useState } from "react";
+import Agenda from "./Agenda";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
 import { api } from "../api";
@@ -11,6 +12,8 @@ const Menu = ({ children }) => <details className="menu"><summary aria-label="M�
 export default function Materia({ m, hacer, semestres, volver }) {
   const [abierta, setAbierta] = useState(null); // actividad con el detalle visible
   const [meta, setMeta] = useState("");
+  const [panel, setPanel] = useState(null); // "nueva", "promedios" o "ajustes"
+  const boton = (k, texto) => <button className={panel === k ? "" : "suave"} aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)}>{texto}</button>;
   const [esperado, setEsperado] = useState(false);
   const p = m.promedios;
   const cambiar = (t, c) => hacer(() => api(`/tareas/${t.id}`, c, "PATCH"));
@@ -40,6 +43,41 @@ export default function Materia({ m, hacer, semestres, volver }) {
         <h2>{m.nombre}</h2><p>Calificación: {p.real ?? "sin calificar"}</p>
       </header>
 
+      <div className="acciones">
+        {boton("nueva", "+ Actividad")}
+        <Agenda materias={[m]} hacer={hacer} api={api} />
+        {boton("promedios", "Promedios y meta")}
+        {boton("ajustes", "Ajustes")}
+      </div>
+      {panel === "nueva" && <div className="panel">
+      <Form boton="Agregar actividad" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null }))}>
+        <input name="titulo" placeholder="Nueva actividad" required /> <input name="max" type="number" min="0" step="any" defaultValue="100" required aria-label="Puntos" /> <input name="fecha" type="date" /> <select name="cat"><Cats cats={m.categorias} /></select>
+      </Form>
+      </div>}
+      {panel === "promedios" && <div className="panel">
+        <p>Máximo posible: {p.maximo ?? "-"}. Asegurado: {p.asegurado ?? "-"}.</p>
+        <button onClick={() => setEsperado(true)}>Calcular promedio esperado</button>
+        {esperado && <>
+          {faltan.map((t) => <label key={t.id}>{t.titulo} (de {t.puntos_max}) {campo(t, "esperada", "number")}</label>)}
+          <p><b>Esperado: {p.esperado ?? "-"}</b>{faltan.length > 0 && " (lo que dejes vacío vale 0)"}</p>
+        </>}
+        <label>Quiero sacar <input type="number" min="0" max="100" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
+        {meta !== "" && <p>{necesario()}</p>}
+      </div>}
+
+      {panel === "ajustes" && <div className="panel">
+        {m.categorias.map((c) => <div className="fila" key={`${c.id}${c.nombre}${c.porcentaje}`}>
+          <input defaultValue={c.nombre} onBlur={(e) => e.target.value !== c.nombre && editarCat(c, { nombre: e.target.value })} />
+          <input type="number" min="0" max="100" defaultValue={c.porcentaje} onBlur={(e) => Number(e.target.value) !== c.porcentaje && editarCat(c, { porcentaje: Number(e.target.value) })} />
+          <Menu><button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>
+        </div>)}
+        <Form boton="Agregar categoría" onSend={(d) => hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) }))}>
+          <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required />
+        </Form>
+        <label>Cálculo <select value={m.modo} onChange={(e) => editarMateria({ modo: e.target.value })}><option value="puntos">por puntos</option><option value="igual">todas valen igual</option></select></label>
+        <label>Semestre <select value={m.semestre_id ?? ""} onChange={(e) => editarMateria({ semestre_id: Number(e.target.value) })}>{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
+        <button onClick={() => borrar(`/materias/${m.id}`, m.nombre, volver)}>Borrar materia</button>
+      </div>}
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
         if (c.id === null && !tareas.length) return null;
@@ -70,36 +108,6 @@ export default function Materia({ m, hacer, semestres, volver }) {
         </section>;
       })}
 
-      <Form boton="Agregar actividad" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null }))}>
-        <input name="titulo" placeholder="Nueva actividad" required /> <input name="max" type="number" min="0" step="any" defaultValue="100" required aria-label="Puntos" /> <input name="fecha" type="date" /> <select name="cat"><Cats cats={m.categorias} /></select>
-      </Form>
-
-      <details className="caja">
-        <summary>Promedios y meta</summary>
-        <p>Máximo posible: {p.maximo ?? "-"}. Asegurado: {p.asegurado ?? "-"}.</p>
-        <button onClick={() => setEsperado(true)}>Calcular promedio esperado</button>
-        {esperado && <>
-          {faltan.map((t) => <label key={t.id}>{t.titulo} (de {t.puntos_max}) {campo(t, "esperada", "number")}</label>)}
-          <p><b>Esperado: {p.esperado ?? "-"}</b>{faltan.length > 0 && " (lo que dejes vacío vale 0)"}</p>
-        </>}
-        <label>Quiero sacar <input type="number" min="0" max="100" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
-        {meta !== "" && <p>{necesario()}</p>}
-      </details>
-
-      <details className="caja">
-        <summary>Ajustes de la materia</summary>
-        {m.categorias.map((c) => <div className="fila" key={`${c.id}${c.nombre}${c.porcentaje}`}>
-          <input defaultValue={c.nombre} onBlur={(e) => e.target.value !== c.nombre && editarCat(c, { nombre: e.target.value })} />
-          <input type="number" min="0" max="100" defaultValue={c.porcentaje} onBlur={(e) => Number(e.target.value) !== c.porcentaje && editarCat(c, { porcentaje: Number(e.target.value) })} />
-          <Menu><button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>
-        </div>)}
-        <Form boton="Agregar categoría" onSend={(d) => hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) }))}>
-          <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required />
-        </Form>
-        <label>Cálculo <select value={m.modo} onChange={(e) => editarMateria({ modo: e.target.value })}><option value="puntos">por puntos</option><option value="igual">todas valen igual</option></select></label>
-        <label>Semestre <select value={m.semestre_id ?? ""} onChange={(e) => editarMateria({ semestre_id: Number(e.target.value) })}>{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
-        <button onClick={() => borrar(`/materias/${m.id}`, m.nombre, volver)}>Borrar materia</button>
-      </details>
     </article>
   );
 }
