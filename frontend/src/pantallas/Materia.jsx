@@ -2,6 +2,8 @@
 import { useState } from "react";
 import MenuMateria from "../componentes/MenuMateria";
 import Agenda from "./Agenda";
+import Categoria from "./Categoria";
+import Resultado, { Barras, diez } from "./Resultado";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
 import { api } from "../api";
@@ -12,30 +14,23 @@ const Menu = ({ children }) => <details className="menu"><summary aria-label="M�
 
 export default function Materia({ m, hacer, semestres, volver }) {
   const [abierta, setAbierta] = useState(null); // actividad con el detalle visible
-  const [meta, setMeta] = useState("");
-  const [panel, setPanel] = useState(null); // "nueva", "promedios" o "ajustes"
+  const [meta, setMeta] = useState(m.meta ?? "");
+  const [ver, setVer] = useState(null); // "promedio" o el id de una categoría
+  const [panel, setPanel] = useState(null); // "nueva", "categoria" o "meta"
   const boton = (k, texto) => <button className={panel === k ? "" : "suave"} aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)}>{texto}</button>;
   const [esperado, setEsperado] = useState(false);
   const p = m.promedios;
   const cambiar = (t, c) => hacer(() => api(`/tareas/${t.id}`, c, "PATCH"));
   const borrar = (ruta, nombre, despues) => confirm(`¿Borrar ${nombre}?`) && hacer(async () => { await api(ruta, null, "DELETE"); despues?.(); });
   const editarMateria = (c) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, ...c }, "PUT"));
-  const editarCat = (c, x) => hacer(() => api(`/categorias/${c.id}`, { nombre: c.nombre, porcentaje: c.porcentaje, ...x }, "PUT"));
   // Casilla que guarda al salir
   const campo = (t, k, tipo, fijo) => {
     const v = k === "fecha" ? dia(t[k]) : t[k] ?? "";
     return <input key={`${k}${v}`} type={tipo} defaultValue={v} disabled={fijo} min="0" step="any"
       onBlur={(e) => e.target.value !== String(v) && cambiar(t, { [k]: tipo === "number" && k !== "puntos_max" ? num(e.target.value) : k === "puntos_max" ? Number(e.target.value) : e.target.value || null })} />;
   };
-  const necesario = () => {
-    if (p.maximo === null) return "Aún no hay actividades que cuenten.";
-    if (Number(meta) <= p.minimo) return "Ya la tienes asegurada.";
-    if (Number(meta) > p.maximo) return `No alcanza: lo máximo es ${p.maximo}.`;
-    return `Necesitas promediar ${(100 * (meta - p.minimo) / (p.maximo - p.minimo)).toFixed(1)} en lo pendiente.`;
-  };
   // Categorías en orden, "Sin categoría" hasta abajo
   const grupos = [...m.categorias, { id: null, nombre: "Sin categoría" }];
-  const faltan = m.tareas.filter((t) => t.calificacion === null && t.esperada === null);
 
   const t = m.tareas.find((x) => x.id === abierta);
   if (t) return (
@@ -55,20 +50,42 @@ export default function Materia({ m, hacer, semestres, volver }) {
     </article>
   );
 
+  if (ver === "promedio") {
+    // Cuánto le quita cada actividad calificada al promedio
+    const grupo = (t) => (m.categorias.length ? m.categorias.find((c) => c.id === t.categoria_id) ?? { id: null, porcentaje: 100 - m.categorias.reduce((a, c) => a + c.porcentaje, 0) } : { id: null, porcentaje: 100 });
+    const con = m.tareas.filter((x) => x.calificacion !== null && x.puntos_max > 0 && grupo(x).porcentaje > 0);
+    const usado = [...new Map(con.map((x) => [grupo(x).id, grupo(x).porcentaje])).values()].reduce((a, b) => a + b, 0);
+    const bajan = con.map((x) => {
+      const pares = con.filter((y) => grupo(y).id === grupo(x).id);
+      const parte = m.modo === "igual" ? 1 / pares.length : x.puntos_max / pares.reduce((a, y) => a + y.puntos_max, 0);
+      return { x, pierde: (grupo(x).porcentaje * parte * (1 - x.calificacion / x.puntos_max)) / usado * 10 };
+    }).filter((f) => f.pierde > 0.01).sort((a, b) => b.pierde - a.pierde).slice(0, 5);
+    const faltan = m.tareas.filter((x) => x.calificacion === null);
+    return (
+      <Resultado titulo={m.nombre} real={diez(p.real)} esperado={diez(p.esperado)} maximo={diez(p.maximo)} meta={m.meta} volver={() => setVer(null)}>
+        <Barras titulo="Las actividades que más te bajan" filas={bajan.map(({ x, pierde }) => ({ id: x.id, nombre: x.titulo, texto: `−${pierde.toFixed(1)}`, nota: x.calificacion / x.puntos_max * 10, ancho: pierde / bajan[0].pierde * 100 }))} />
+        {faltan.length > 0 && <section><h3>¿Cuánto esperas sacar? (vacío cuenta 0)</h3>
+          {faltan.map((x) => <label key={x.id}>{x.titulo} (de {x.puntos_max}) {campo(x, "esperada", "number")}</label>)}</section>}
+      </Resultado>
+    );
+  }
+  const editada = m.categorias.find((c) => c.id === ver);
+  if (editada) return <Categoria m={m} c={editada} hacer={hacer} api={api} volver={() => setVer(null)} />;
+
   return (
     <article>
       <button className="suave" onClick={volver}>‹ Materias</button>
       <header className="banner" style={{ background: color(m) }}>
         <MenuMateria m={m} semestres={semestres} hacer={hacer} despues={volver} />
-        <h2>{m.nombre}</h2><p>Calificación: {p.real ?? "sin calificar"}</p>
+        <h2>{m.nombre}</h2><p>Promedio: {diez(p.real) ?? "sin calificar"}</p>
       </header>
 
       <div className="acciones">
         {boton("nueva", "+ Actividad")}
         {boton("categoria", "+ Categoría")}
         <Agenda materias={[m]} hacer={hacer} api={api} />
-        {boton("promedios", "Promedios y meta")}
-        {boton("ajustes", "Ajustes")}
+        <button className="suave" onClick={() => setVer("promedio")}>Calcular promedio</button>
+        {boton("meta", m.meta != null ? `Meta: ${m.meta}` : "Meta")}
       </div>
       {panel === "nueva" && <div className="panel">
       <Form boton="Agregar actividad" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null }))}>
@@ -80,30 +97,16 @@ export default function Materia({ m, hacer, semestres, volver }) {
           <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="%" required />
         </Form>
       </div>}
-      {panel === "promedios" && <div className="panel">
-        <p>Máximo posible: {p.maximo ?? "-"}. Asegurado: {p.asegurado ?? "-"}.</p>
-        <button onClick={() => setEsperado(true)}>Calcular promedio esperado</button>
-        {esperado && <>
-          {faltan.map((t) => <label key={t.id}>{t.titulo} (de {t.puntos_max}) {campo(t, "esperada", "number")}</label>)}
-          <p><b>Esperado: {p.esperado ?? "-"}</b>{faltan.length > 0 && " (lo que dejes vacío vale 0)"}</p>
-        </>}
-        <label>Quiero sacar <input type="number" min="0" max="100" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
-        {meta !== "" && <p>{necesario()}</p>}
-      </div>}
-
-      {panel === "ajustes" && <div className="panel">
-        {m.categorias.map((c) => <div className="fila" key={`${c.id}${c.nombre}${c.porcentaje}`}>
-          <input defaultValue={c.nombre} onBlur={(e) => e.target.value !== c.nombre && editarCat(c, { nombre: e.target.value })} />
-          <input type="number" min="0" max="100" defaultValue={c.porcentaje} onBlur={(e) => Number(e.target.value) !== c.porcentaje && editarCat(c, { porcentaje: Number(e.target.value) })} />
-          <Menu><button onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>
-        </div>)}
-        <label>Cálculo <select value={m.modo} onChange={(e) => editarMateria({ modo: e.target.value })}><option value="puntos">por puntos</option><option value="igual">todas valen igual</option></select></label>
+      {panel === "meta" && <div className="panel">
+        <label>Quiero sacar <input type="number" min="0" max="10" step="0.1" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
+        <button onClick={() => { editarMateria({ meta: num(String(meta)) }); setPanel(null); }}>Guardar meta</button>
       </div>}
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
         if (c.id === null && !tareas.length) return null;
         return <section key={c.id ?? "sin"}>
-          <h3>{c.nombre} {c.porcentaje !== undefined && <small>{c.porcentaje}%</small>}</h3>
+          <div className="encabezado"><h3>{c.nombre} {c.porcentaje !== undefined && <small>{c.porcentaje}%</small>}</h3>
+            {c.id !== null && <Menu><button onClick={() => setVer(c.id)}>Editar categoría</button><button className="suave" onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>}</div>
           {!tareas.length && <p>Sin actividades.</p>}
           {tareas.map((t) => <div key={t.id} className="actividad">
             <div className="fila">

@@ -88,3 +88,31 @@ article .banner > .menu { position: absolute; top: 8px; right: 6px }
 .promedios > div { display: flex; justify-content: space-around; margin: 8px 0 }
 .promedios span { display: grid }
 .promedios b { font-size: 1.4rem }
+/* Resultados */
+.marcadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px }
+.marcadores div { display: grid; text-align: center; color: #fff; border-radius: 18px; padding: 14px; animation: entrar .5s both }
+.marcadores strong { font-size: 4rem; line-height: 1.1 }
+.logro { font-size: 1.8rem; font-weight: 800; text-align: center; color: var(--acento); animation: entrar .6s both }
+@keyframes entrar { from { transform: scale(.7); opacity: 0 } }
+.barra-est { display: grid; grid-template-columns: 1fr auto; gap: 2px; margin: 8px 0 }
+.barra-est i { grid-column: 1 / -1; height: 10px; border-radius: 5px }
+.fiesta { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20 }
+.fiesta i { position: absolute; top: -20px; width: 8px; height: 14px; animation: caer 3s linear 2 both }
+@keyframes caer { to { transform: translateY(105vh) rotate(720deg) } }
+.fiesta span { position: absolute }
+.fiesta b { position: absolute; width: 8px; height: 8px; border-radius: 50%; opacity: 0; animation: cohete 1.4s ease-out 3 }
+@keyframes cohete { 0% { transform: rotate(var(--a)) translateX(0); opacity: 1 } 100% { transform: rotate(var(--a)) translateX(110px); opacity: 0 } }
+/* Carga: tres figuras que saltan */
+.cargando { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; background: rgb(10 20 35 / .35) }
+.cargando div { display: flex; gap: 14px; padding: 30px; border-radius: 20px; background: var(--tarjeta) }
+.cargando i { width: 22px; height: 22px; background: var(--acento); animation: brinco .8s ease-in-out infinite alternate }
+.cargando i:nth-child(1) { border-radius: 50% }
+.cargando i:nth-child(2) { background: #e0892b; animation-delay: .2s }
+.cargando i:nth-child(3) { background: #2e7d5b; clip-path: polygon(50% 0, 100% 100%, 0 100%); animation-delay: .4s }
+@keyframes brinco { to { transform: translateY(-18px) rotate(180deg) } }
+/* Categorías */
+.encabezado { display: flex; justify-content: space-between; align-items: center }
+.pastel { width: 180px; height: 180px; border-radius: 50%; margin: 0 auto 10px }
+.leyenda i { display: inline-block; width: 12px; height: 12px; margin-right: 6px }
+.colores .elegido { outline: 3px solid var(--texto) }
+@media (prefers-reduced-motion: reduce) { .fiesta { display: none } .marcadores div, .logro, .cargando i { animation: none } }

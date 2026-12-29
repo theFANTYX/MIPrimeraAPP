@@ -1,14 +1,16 @@
-// Promedio general del semestre: media de las materias que tienen dato
-export default function Promedios({ materias }) {
+// Promedio general del semestre y qué materia lo afecta más
+import Resultado, { Barras, diez } from "./Resultado";
+
+export default function Promedios({ nombre, materias, volver }) {
   const media = (k) => {
     const v = materias.map((m) => m.promedios[k]).filter((n) => n !== null);
-    return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "–";
+    return v.length ? diez(v.reduce((a, b) => a + b, 0) / v.length) : null;
   };
+  const orden = materias.filter((m) => m.promedios.real !== null).sort((a, b) => a.promedios.real - b.promedios.real);
   return (
-    <div className="promedios">
-      <p>Promedio real</p><strong>{media("real")}</strong>
-      <div>{[["esperado", "Esperado"], ["maximo", "Máximo"], ["asegurado", "Asegurado"]].map(([k, n]) => <span key={k}><b>{media(k)}</b>{n}</span>)}</div>
-      <small>En el esperado, lo que no tiene calificación esperada vale 0.</small>
-    </div>
+    <Resultado titulo={`Promedio general de ${nombre}`} real={media("real")} esperado={media("esperado")} maximo={media("maximo")} volver={volver}>
+      {orden.length > 1 && <p><b>{orden[0].nombre}</b> es la que más baja tu promedio.</p>}
+      <Barras titulo="Tus materias, de la más baja a la más alta" filas={orden.map((m) => ({ id: m.id, nombre: m.nombre, nota: diez(m.promedios.real), texto: diez(m.promedios.real), ancho: m.promedios.real }))} />
+    </Resultado>
   );
 }

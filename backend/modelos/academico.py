@@ -18,6 +18,7 @@ class Materia(Base):
     classroom_id: Mapped[str | None]
     semestre_id: Mapped[int | None]
     color: Mapped[str | None]
+    meta: Mapped[float | None]
 
 class Categoria(Base):
     __tablename__ = "categorias"

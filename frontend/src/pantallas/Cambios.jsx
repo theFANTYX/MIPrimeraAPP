@@ -9,6 +9,7 @@ export default function Cambios({ lista, hacer, api }) {
     await api(`/tareas/${t.id}`, { entregada }, "PATCH");
     await api(`/cambios/${t.id}`, null, "DELETE");
   };
+  if (!lista.length) return null;
   if (!abierto) return <button className="suave" disabled={!lista.length} onClick={() => setAbierto(true)}>Revisar cambios ({lista.length})</button>;
   return <Cartas items={lista} cancelar={() => setAbierto(false)}
     alTerminar={(r) => { setAbierto(false); hacer(async () => { for (const f of r) await f(); }, "Guardado"); }}

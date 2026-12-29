@@ -10,7 +10,7 @@ export default function Agenda({ materias, hacer, api }) {
     .sort((a, b) => (a.fecha ?? "9999").localeCompare(b.fecha ?? "9999"));
   const fin = (cambios) => { setAbierto(false); hacer(async () => { for (const c of cambios) await c(); }, "Guardado"); };
 
-  if (!abierto) return <button className="suave" disabled={!lista.length} onClick={() => setAbierto(true)}>Revisar pendientes ({lista.length})</button>;
+  if (!abierto) return <button className="suave" disabled={!lista.length} onClick={() => setAbierto(true)}>{lista.length ? `Pendientes (${lista.length})` : "Sin pendientes"}</button>;
   return <Cartas items={lista} cancelar={() => setAbierto(false)} alTerminar={fin}
     render={(t) => <><h3>{t.titulo}</h3><p>{t.materia}</p><p>{corta(t.fecha)}</p>{t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir en Classroom</a>}</>}
     acciones={{
