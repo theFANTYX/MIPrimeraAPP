@@ -39,3 +39,22 @@ class Tarea(Base):
     entregada: Mapped[bool | None]
     tarde: Mapped[bool | None]
     enlace: Mapped[str | None]
+
+class EventoSync(Base):
+    """Cómo quedó cada evento la última vez: así se sabe quién lo cambió."""
+    __tablename__ = "eventos_sync"
+    tarea_id: Mapped[int] = mapped_column(primary_key=True)
+    calendar_id: Mapped[str]
+    evento_id: Mapped[str]
+    inicio: Mapped[str]
+    titulo: Mapped[str]
+    huella: Mapped[str]
+    quitado: Mapped[bool] = mapped_column(default=False)  # lo borraste en Google
+
+class TareaGoogle(Base):
+    """Último estado visto de una tarea de Google, para aplicar solo lo que cambie."""
+    __tablename__ = "tareas_google"
+    tarea_id: Mapped[int] = mapped_column(primary_key=True)
+    titulo: Mapped[str]
+    fecha: Mapped[str | None]
+    completada: Mapped[bool]

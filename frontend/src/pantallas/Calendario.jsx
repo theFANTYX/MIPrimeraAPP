@@ -1,10 +1,11 @@
 // Calendario del mes y exportación a Google Calendar
 import { useState } from "react";
+import EventosGoogle from "./EventosGoogle";
 
 const clave = (d) => d.toLocaleDateString("en-CA"); // AAAA-MM-DD en hora local
 const dia = (f) => (f.includes("T") ? clave(new Date(f)) : f);
 
-export default function Calendario({ materias, conectado, hacer, api }) {
+export default function Calendario({ todas, semestres, materias, conectado, hacer, api }) {
   const [mes, setMes] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [aviso, setAviso] = useState("1440");
   const [preguntar, setPreguntar] = useState(false);
@@ -22,7 +23,7 @@ export default function Calendario({ materias, conectado, hacer, api }) {
     setPreguntar(false);
     setFechas({});
     return `Calendario: ${r.nuevos} nuevos, ${r.actualizados} actualizados, ${r.sin_cambios} sin cambios, ${r.quitados} quitados` +
-      (r.repetidas ? `. ${r.repetidas} repetidas no se subieron.` : ".");
+      (r.repetidas ? `. ${r.repetidas} repetidas no se subieron.` : ".") + r.avisos.map((a) => ` ${a}.`).join("");
   });
 
   return (
@@ -46,6 +47,7 @@ export default function Calendario({ materias, conectado, hacer, api }) {
         <button onClick={() => (sinFecha.length ? setPreguntar(true) : subir())}>Exportar cambios a Google Calendar</button>{" "}
         <a href="https://calendar.google.com" target="_blank" rel="noreferrer">Abrir Google Calendar</a>
       </p> : <p>Conecta tu cuenta de Google para exportar.</p>}
+      {conectado && <EventosGoogle materias={todas} semestres={semestres} hacer={hacer} api={api} />}
       {preguntar && <section>
         <p>Estas tareas no tienen fecha. Ponles una si quieres subirlas; las vacías no se suben.</p>
         {sinFecha.map((t) => <div key={t.id}>{t.titulo} ({t.materia}){" "}

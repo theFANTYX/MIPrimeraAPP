@@ -14,3 +14,16 @@ class Opciones(BaseModel):
 @router.post("/sincronizar")
 def sincronizar(d: Opciones, u: User = Depends(usuario_actual), db=Depends(get_db)):
     return calendario.sincronizar(u, db, d.aviso)
+
+class Adoptar(BaseModel):
+    evento_id: str
+    materia_id: int
+    categoria_id: int | None = None
+
+@router.post("/traer")
+def traer(crear: bool = True, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    return calendario.traer(u, db, crear)
+
+@router.post("/adoptar")
+def adoptar(d: Adoptar, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    return calendario.adoptar(u, db, d.evento_id, d.materia_id, d.categoria_id)
