@@ -36,3 +36,6 @@ class Tarea(Base):
     esperada: Mapped[float | None]      # lo que crees sacar
     fecha: Mapped[str | None]
     externo_id: Mapped[str | None]
+    entregada: Mapped[bool | None]
+    tarde: Mapped[bool | None]
+    enlace: Mapped[str | None]

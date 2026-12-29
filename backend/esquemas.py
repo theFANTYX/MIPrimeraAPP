@@ -25,6 +25,8 @@ class TareaIn(Base):
     calificacion: float | None = Field(None, ge=0)
     esperada: float | None = Field(None, ge=0)
     fecha: date | None = None
+    entregada: bool | None = None
+    enlace: str | None = Field(None, pattern=r"^(https?://.*)?$")
 
 class TareaCambios(TareaIn):
     titulo: str = Field(None, min_length=1)  # manda solo lo que cambie

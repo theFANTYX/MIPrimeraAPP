@@ -12,9 +12,14 @@ class Base(DeclarativeBase):
 
 def actualizar_tablas():
     """create_all no agrega columnas a tablas que ya existen: se agregan aquí."""
-    if "semestre_id" not in [c["name"] for c in inspect(engine).get_columns("materias")]:
+    nuevas = {"materias": {"semestre_id": "INTEGER"},
+              "tareas": {"entregada": "BOOLEAN", "tarde": "BOOLEAN", "enlace": "VARCHAR"}}
+    for tabla, columnas in nuevas.items():
+        ya = [c["name"] for c in inspect(engine).get_columns(tabla)]
         with engine.begin() as con:
-            con.execute(text("ALTER TABLE materias ADD COLUMN semestre_id INTEGER"))
+            for nombre, tipo in columnas.items():
+                if nombre not in ya:
+                    con.execute(text(f"ALTER TABLE {tabla} ADD COLUMN {nombre} {tipo}"))
 
 def get_db():
     with Session() as db:

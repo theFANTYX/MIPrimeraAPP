@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
+import Agenda from "./pantallas/Agenda";
 import Materia from "./pantallas/Materia";
 
 // Pantalla principal: sesión y lista de materias
@@ -53,10 +54,15 @@ export default function App() {
           <input name="nombre" placeholder="Nuevo semestre" required />
         </Form>
         {user.classroom_activo && <p>
-          <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Classroom</a>{" "}
+          <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>{" "}
           {user.classroom && <button onClick={() => setImportando(true)}>Importar de Classroom</button>}
         </p>}
         {importando && <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />}
+        <Agenda materias={delSemestre} entregar={(t) => hacer(() => api(`/tareas/${t.id}`, { entregada: true }, "PATCH"))} />
+        {user.classroom && <p>
+          <button onClick={() => hacer(() => api("/calendario/sincronizar", null, "POST"), "Calendario actualizado")}>Enviar fechas a Google Calendar</button>{" "}
+          <a href="https://calendar.google.com" target="_blank" rel="noreferrer">Ver mi calendario</a>
+        </p>}
         <h3>Materias de {actual?.nombre}</h3>
         {notas.length > 0 && <p>Promedio del semestre: <b>{(notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(2)}</b></p>}
         {delSemestre.map((m) => <Materia key={m.id} m={m} hacer={hacer} semestres={semestres} />)}

@@ -113,6 +113,9 @@ def importar_actividades(d: ElegirCategorias, u: User = Depends(usuario_actual),
             t.externo_id, t.titulo = a["id_externo"], a["titulo"]
             t.puntos_max = a["puntos_maximos"] or 0  # 0 = no cuenta para el promedio
             t.fecha = a["fecha_entrega"]
+            t.enlace, t.tarde = a["enlace"], a["tarde"]
+            if a["estado"]:
+                t.entregada = a["estado"] in ("TURNED_IN", "RETURNED")
             if a["calificacion"] is not None:  # nunca borra lo que ya tenías
                 t.calificacion = a["calificacion"]
     db.commit()

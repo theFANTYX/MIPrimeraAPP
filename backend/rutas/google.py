@@ -13,7 +13,7 @@ from servicios.sesion import usuario_actual
 
 router = APIRouter(prefix="/api/google")
 
-SCOPES = "openid email " + " ".join("https://www.googleapis.com/auth/classroom." + s
+SCOPES = "openid email https://www.googleapis.com/auth/calendar.app.created " + " ".join("https://www.googleapis.com/auth/classroom." + s
                   for s in ("courses.readonly", "coursework.me.readonly"))
 
 REDIRECT = config.BASE_URL + "/api/google/callback"

@@ -4,6 +4,9 @@ import Form from "../componentes/Form";
 import { api } from "../api";
 import { num } from "../util";
 
+// Fecha local AAAA-MM-DD para la casilla de fecha
+const dia = (f) => !f ? "" : f.includes("T") ? new Date(f).toLocaleDateString("en-CA") : f;
+
 // Una materia: promedios, categorías y tareas
 export default function Materia({ m, hacer, semestres }) {
   const [paso, setPaso] = useState(null); // null, "faltan" o "resultado"
@@ -64,12 +67,15 @@ export default function Materia({ m, hacer, semestres }) {
       </Form>
       <h4>Tareas (real / lo que creo sacar / de cuánto)</h4>
       {m.tareas.map((t) => <div key={t.id} style={{ marginBottom: 6 }}>
-        {t.titulo}{t.fecha && ` (entrega ${t.fecha.slice(0, 10)})`} {nota(t, "calificacion")} {nota(t, "esperada")} / {t.puntos_max}{" "}
+        {t.titulo}{t.tarde && " (tarde)"}{" "}
+        <label><input type="checkbox" checked={!!t.entregada} onChange={(e) => cambiar(t, { entregada: e.target.checked })} />entregada</label>{" "}
+        <input type="date" key={t.fecha} defaultValue={dia(t.fecha)} onBlur={(e) => e.target.value !== dia(t.fecha) && cambiar(t, { fecha: e.target.value || null })} />{" "}
+        {t.enlace ? <a href={t.enlace} target="_blank" rel="noreferrer">Abrir </a> : null}{nota(t, "calificacion")} {nota(t, "esperada")} / {t.puntos_max}{" "}
         <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select>{" "}
         <button onClick={() => borrar(`/tareas/${t.id}`, t.titulo)}>x</button>
       </div>)}
-      <Form boton="Agregar" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat) }))}>
-        <input name="titulo" placeholder="Tarea" required /> <input name="max" type="number" min="0" step="any" defaultValue="100" required style={{ width: 70 }} /> <select name="cat"><Cats cats={m.categorias} /></select>
+      <Form boton="Agregar" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null, enlace: d.enlace || null }))}>
+        <input name="titulo" placeholder="Tarea" required /> <input name="max" type="number" min="0" step="any" defaultValue="100" required style={{ width: 70 }} /> <input name="fecha" type="date" /> <input name="enlace" type="url" placeholder="Enlace (opcional)" /> <select name="cat"><Cats cats={m.categorias} /></select>
       </Form>
       <p><button onClick={() => borrar(`/materias/${m.id}`, m.nombre)}>Borrar materia</button></p>
     </details>

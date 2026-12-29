@@ -9,6 +9,11 @@ class User(Base):
     password_hash: Mapped[str]
     google_token: Mapped[str | None]  # cifrado
 
+class CalendarioApp(Base):
+    __tablename__ = "calendarios"
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    calendar_id: Mapped[str]
+
 class GoogleCuenta(Base):
     __tablename__ = "google_cuentas"
     user_id: Mapped[int] = mapped_column(primary_key=True)
