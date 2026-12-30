@@ -10,7 +10,7 @@ export default function Icono({ n }) {
 export function Marca() {
   return (
     <span className="marca">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#a9d2f5" /><path d="M23 9l-5 14-3-6-6-3z" fill="#1d3557" stroke="#1d3557" strokeWidth="2" strokeLinejoin="round" /></svg>
+      <img src="/marca/logo.png" alt="" />
       Rumbo
     </span>
   );

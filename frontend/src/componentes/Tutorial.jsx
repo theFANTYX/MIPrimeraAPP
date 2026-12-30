@@ -1,4 +1,5 @@
 // Tutoriales cortos: salen una vez; en Ajustes se pueden volver a activar
+import Personaje from "./Personaje";
 import { useState } from "react";
 import { api } from "../api";
 
@@ -26,6 +27,7 @@ export default function Tutorial({ id }) {
   return (
     <div className="tutorial" role="dialog" aria-modal="true" aria-label={`Tutorial de ${nombre}`}>
       <div>
+        <Personaje n="rumbo-lee" tam={96} />
         <small>{paso + 1} de {pasos.length}</small>
         <p>{pasos[paso]}</p>
         <button className="suave" onClick={cerrar}>Omitir</button>

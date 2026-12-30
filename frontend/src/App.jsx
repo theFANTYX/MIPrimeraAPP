@@ -1,3 +1,4 @@
+import Personaje from "./componentes/Personaje";
 import MenuTel from "./componentes/MenuTel";
 import Icono, { Marca } from "./componentes/Icono";
 import { confirmar } from "./dialogos";
@@ -124,6 +125,8 @@ export default function App() {
           : creando ? <NuevaMateria semestre={actual?.id} hacer={hacer} api={api} volver={() => setCreando(false)} />
           : materia ? <Materia key={materia.id} inicial={tarea} m={materia} hacer={hacer} semestres={semestres} volver={() => setAbierta(null)} />
           : actual && !delSemestre.length ? <div className="vacio">
+              <Personaje n="rumbo-lista" tam={140} />
+              <p><b>Empecemos tu semestre.</b></p>
               <button className="grande" onClick={() => setCreando(true)}>+ Crear materia</button>
               {user.classroom_activo && (user.classroom
                 ? <button className="suave" onClick={() => setImportando(true)}>Importar materias de Classroom</button>

@@ -1,4 +1,5 @@
 // Inicio de sesión y creación de cuenta, en dos pestañas
+import Personaje from "../componentes/Personaje";
 import { Marca } from "../componentes/Icono";
 import { useState } from "react";
 
@@ -20,7 +21,7 @@ export default function Acceso({ entrar, msg, limpiar }) {
 
   return (
     <div className="acceso">
-      <div className="portada"><h1><Marca /></h1><p>Tus materias, entregas y promedios, en orden.</p></div>
+      <div className="portada"><Personaje n="rumbo" tam={150} /><h1><Marca /></h1><p>Tus materias, entregas y promedios, en orden.</p></div>
       <form onSubmit={enviar}>
         <div className="pestanas">{[[false, "Iniciar sesión"], [true, "Crear cuenta"]].map(([v, n]) =>
           <button key={n} type="button" aria-pressed={nueva === v} onClick={() => cambiar(v)}>{n}</button>)}</div>

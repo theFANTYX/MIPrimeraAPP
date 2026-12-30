@@ -1,8 +1,8 @@
 /* Apariencia de toda la app. Cambia los colores aquí. */
-:root { color-scheme: light dark; --fondo: #f3f6fa; --tarjeta: #fff; --texto: #1d3557; --borde: #dbe3ee; --acento: #2f6cb0; --claro: #dcecfb; --verde: #5cb88a; --amarillo: #f7d36b; --coral: #e76f61; --morado: #9b87d6 }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { --fondo: #232935; --tarjeta: #303848; --texto: #eef3fa; --borde: #48536a; --acento: #3f7fcb; --claro: #34496b } }
+:root { color-scheme: light dark; --fondo: #f4f7fe; --tarjeta: #fff; --texto: #12307a; --borde: #dbe5fb; --acento: #1f66f2; --claro: #e0eafd; --verde: #3dbb8b; --amarillo: #fba53c; --coral: #fb6f5a; --morado: #9a62c9 }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { --fondo: #1f2638; --tarjeta: #2b344b; --texto: #eef3fe; --borde: #44516f; --acento: #3f7df5; --claro: #32436b } }
 :root[data-tema="claro"] { color-scheme: light }
-:root[data-tema="oscuro"] { color-scheme: dark; --fondo: #232935; --tarjeta: #303848; --texto: #eef3fa; --borde: #48536a; --acento: #3f7fcb; --claro: #34496b }
+:root[data-tema="oscuro"] { color-scheme: dark; --fondo: #1f2638; --tarjeta: #2b344b; --texto: #eef3fe; --borde: #44516f; --acento: #3f7df5; --claro: #32436b }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--fondo); color: var(--texto); font-family: Nunito, system-ui, sans-serif }
 main { max-width: 900px; margin: auto; padding: 16px }
@@ -328,3 +328,16 @@ span.solo-compu { display: contents }
   .inicio .acciones > button { flex: 1; width: auto; min-width: 0 }
   .inicio .acciones .hamburguesa { margin-left: auto; flex: none }
 }
+/* Marca Rumbo */
+.marca { color: var(--texto) }
+.marca img { width: 40px; height: auto }
+.portada .marca img { width: 64px }
+.personaje { display: block; margin: 0 auto; max-width: 45vw; height: auto }
+.tutorial .personaje { margin-bottom: 4px }
+.portada .personaje { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .2)) }
+.cargando { flex-direction: column; gap: 12px }
+.salta { animation: salto 1s ease-in-out infinite }
+@keyframes salto { 50% { transform: translateY(-10px) } }
+@media (max-width: 600px) { .portada .personaje { width: 96px } }
+.portada { background: var(--claro); color: var(--texto); text-align: center; border-radius: 28px }
+@media (max-width: 600px) { .acceso { align-content: flex-start; gap: 12px } .portada { padding: 14px; width: 100%; max-width: 360px } .portada h1 { margin: 4px 0 } .portada p { margin: 0; font-size: .9rem } }

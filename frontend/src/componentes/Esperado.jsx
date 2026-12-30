@@ -1,4 +1,5 @@
 // Pantalla para llenar, una por una, calificaciones esperadas o reales
+import Personaje from "./Personaje";
 import { useEffect, useRef, useState } from "react";
 import Barra from "./Barra";
 import { api } from "../api";
@@ -54,7 +55,8 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
           <button className="suave" onClick={avanzar}>Omitir</button>
           <button onClick={guardar}>{sig ? "Siguiente" : "Guardar y terminar"}</button>
         </> : <>
-          <p>No quedan actividades por preguntar.</p>
+          <Personaje n="ritmo-duerme" tam={110} />
+          <p>¡Todo al día! No queda nada por preguntar.</p>
           <button onClick={volver}>Listo</button>
         </>}
       </section>
