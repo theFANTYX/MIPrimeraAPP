@@ -1,7 +1,7 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
 import { useState } from "react";
 import MenuMateria from "../componentes/MenuMateria";
-import Agenda from "./Agenda";
+import Pendientes, { BotonPendientes } from "./Agenda";
 import Categoria from "./Categoria";
 import Resultado, { Barras, diez } from "./Resultado";
 import Llenar, { Botones } from "../componentes/Esperado";
@@ -20,6 +20,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const [panel, setPanel] = useState(null); // "nueva", "categoria" o "meta"
   const boton = (k, texto) => <button className={panel === k ? "" : "suave"} aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)}>{texto}</button>;
   const [llenar, setLlenar] = useState(null); // pantalla para esperadas o calificaciones
+  const [pend, setPend] = useState(false);
   const p = m.promedios;
   const cambiar = (t, c) => hacer(() => api(`/tareas/${t.id}`, c, "PATCH"));
   const borrar = (ruta, nombre, despues) => confirm(`¿Borrar ${nombre}?`) && hacer(async () => { await api(ruta, null, "DELETE"); despues?.(); });
@@ -52,6 +53,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
     </article>
   );
 
+  if (pend) return <Pendientes materias={[m]} hacer={hacer} volver={() => setPend(false)} />;
   if (llenar) return <Llenar materias={[m]} hacer={hacer} {...llenar} volver={() => setLlenar(null)} />;
 
   if (ver === "promedio") {
@@ -85,7 +87,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
       <div className="acciones">
         {boton("nueva", "+ Actividad")}
         {boton("categoria", "+ Categoría")}
-        <Agenda materias={[m]} hacer={hacer} api={api} />
+        <BotonPendientes materias={[m]} abrir={() => setPend(true)} />
         <button className="suave" onClick={() => setVer("promedio")}>Calcular promedio</button>
         {boton("meta", m.meta != null ? `Meta: ${m.meta}` : "Meta")}
       </div>

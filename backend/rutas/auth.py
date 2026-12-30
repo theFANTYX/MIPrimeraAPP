@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from modelos.usuario import User
+from servicios.cuenta import borrar_datos
 from nucleo.config import GOOGLE_ID
 from nucleo.db import get_db
 from servicios.sesion import usuario_actual
@@ -16,13 +17,20 @@ hasher = PasswordHash.recommended()
 class Datos(BaseModel):
     email: str = Field(pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$")
     password: str = Field(min_length=8, max_length=128)
+    nombre: str = Field("", max_length=40)
+
+class Nombre(BaseModel):
+    nombre: str = Field(min_length=1, max_length=40)
+
+class Clave(BaseModel):
+    password: str = Field(max_length=128)
 
 def info(u: User):
-    return {"email": u.email, "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
+    return {"email": u.email, "nombre": u.nombre, "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
 
 @router.post("/registro")
 def registro(d: Datos, request: Request, db=Depends(get_db)):
-    u = User(email=d.email.strip().lower(), password_hash=hasher.hash(d.password))
+    u = User(email=d.email.strip().lower(), password_hash=hasher.hash(d.password), nombre=d.nombre.strip() or None)
     db.add(u)
     try:
         db.commit()
@@ -47,3 +55,17 @@ def logout(request: Request):
 @router.get("/yo")
 def yo(u: User = Depends(usuario_actual)):
     return info(u)
+
+@router.put("/yo")
+def cambiar_nombre(d: Nombre, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    u.nombre = d.nombre.strip() or None
+    db.commit()
+    return info(u)
+
+@router.post("/borrar")
+def borrar_cuenta(d: Clave, request: Request, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    if not hasher.verify(d.password, u.password_hash):
+        raise HTTPException(403, "Contraseña incorrecta")
+    borrar_datos(db, u)
+    request.session.clear()
+    return {"ok": True}

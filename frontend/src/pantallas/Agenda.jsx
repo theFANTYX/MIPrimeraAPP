@@ -1,21 +1,31 @@
-// Pendientes del semestre, revisados carta por carta
-import { useState } from "react";
+// Pendientes (de una o varias materias), revisados carta por carta
 import Cartas from "../componentes/Cartas";
+import { api } from "../api";
 import { corta, pendiente } from "../util";
 
-export default function Agenda({ materias, hacer, api }) {
-  const [abierto, setAbierto] = useState(false);
-  const lista = materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
-    .filter(pendiente)
-    .sort((a, b) => (a.fecha ?? "9999").localeCompare(b.fecha ?? "9999"));
-  const fin = (cambios) => { setAbierto(false); hacer(async () => { for (const c of cambios) await c(); }, "Guardado"); };
+const pendientes = (materias) => materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
+  .filter(pendiente)
+  .sort((a, b) => (a.fecha ?? "9999").localeCompare(b.fecha ?? "9999"));
 
-  if (!abierto) return <button className="suave" disabled={!lista.length} onClick={() => setAbierto(true)}>{lista.length ? `Pendientes (${lista.length})` : "Sin pendientes"}</button>;
-  return <Cartas items={lista} cancelar={() => setAbierto(false)} alTerminar={fin}
-    render={(t) => <><h3>{t.titulo}</h3><p>{t.materia}</p><p>{corta(t.fecha)}</p>{t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir en Classroom</a>}</>}
-    acciones={{
-      izq: { texto: "Sigue pendiente" },
-      arriba: { texto: "Ignorar pendiente", hacer: (t) => () => api(`/tareas/${t.id}`, { ignorada: true }, "PATCH") },
-      der: { texto: "Ya la entregué", hacer: (t) => () => api(`/tareas/${t.id}`, { entregada: true }, "PATCH") },
-    }} />;
+export function BotonPendientes({ materias, abrir }) {
+  const n = pendientes(materias).length;
+  return <button className="suave" disabled={!n} onClick={abrir}>{n ? `Pendientes (${n})` : "Sin pendientes"}</button>;
+}
+
+export default function Pendientes({ materias, hacer, volver }) {
+  const fin = (cambios) => { volver(); hacer(async () => { for (const c of cambios) await c(); }, "Guardado"); };
+  const marcar = (datos) => (t) => () => api(`/tareas/${t.id}`, datos, "PATCH");
+  return (
+    <article className="pantalla">
+      <button className="suave" onClick={volver}>‹ Volver</button>
+      <h3>Pendientes</h3>
+      <Cartas items={pendientes(materias)} cancelar={volver} alTerminar={fin}
+        render={(t) => <><h3>{t.titulo}</h3><p>{t.materia}</p><p>{corta(t.fecha)}</p>{t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir en Classroom</a>}</>}
+        acciones={{
+          izq: { texto: "Sigue pendiente" },
+          arriba: { texto: "Ignorar pendiente", hacer: marcar({ ignorada: true }) },
+          der: { texto: "Ya la entregué", hacer: marcar({ entregada: true }) },
+        }} />
+    </article>
+  );
 }

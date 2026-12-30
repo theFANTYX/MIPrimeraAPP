@@ -4,13 +4,14 @@ import { color, pendiente } from "./util";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
 import Acceso from "./pantallas/Acceso";
+import Ajustes from "./pantallas/Ajustes";
 import Cambios from "./pantallas/Cambios";
 import Promedios from "./pantallas/Promedios";
 import MenuMateria from "./componentes/MenuMateria";
 import NuevaMateria from "./pantallas/NuevaMateria";
 import Cargando from "./componentes/Cargando";
 import { diez } from "./pantallas/Resultado";
-import Agenda from "./pantallas/Agenda";
+import Pendientes, { BotonPendientes } from "./pantallas/Agenda";
 import Calendario from "./pantallas/Calendario";
 import Materia from "./pantallas/Materia";
 
@@ -38,6 +39,9 @@ export default function App() {
   const [creando, setCreando] = useState(false);
   const [tarea, setTarea] = useState(null); // actividad abierta desde una tarjeta
   const abrir = (m, t = null) => { setTarea(t); setAbierta(m); };
+  const [pantalla, setPantalla] = useState(null); // "pendientes", "cambios" o "ajustes"
+  const cerrar = () => setPantalla(null);
+  const porRevisar = cambios.filter((c) => c.semestre_id === actual?.id);
   const materia = delSemestre.find((m) => m.id === abierta);
   const entrar = async (u) => { setUser(u); await cargar(); };
   useEffect(() => { api("/auth/yo").then(entrar).catch(() => {}); }, []);
@@ -48,7 +52,7 @@ export default function App() {
     catch (e) { setMsg(e.message); return false; }
   };
   if (!user) return <Acceso msg={msg} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
-  const salir = () => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); });
+  const salir = () => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
   return (
     <main className={msg === "Cargando…" ? "ocupado" : ""}>
       <header className="barra">
@@ -57,19 +61,21 @@ export default function App() {
           <details className="menu" name="menu">
             <summary aria-label="Cambiar de semestre">▾</summary>
             <div>
-              {semestres.map((x) => <button key={x.id} className={x.id === actual?.id ? "" : "suave"} onClick={(e) => { setElegido(x.id); setImportando(false); setAbierta(null); setVerPromedios(false); setCreando(false); e.currentTarget.closest("details").open = false; }}>{x.nombre}</button>)}
+              {semestres.map((x) => <button key={x.id} className={x.id === actual?.id ? "" : "suave"} onClick={(e) => { setElegido(x.id); setImportando(false); setAbierta(null); setVerPromedios(false); setCreando(false); setPantalla(null); e.currentTarget.closest("details").open = false; }}>{x.nombre}</button>)}
               {actual && delSemestre.length === 0 && semestres.length > 1 && <button className="enlace" onClick={() => hacer(async () => { await api(`/semestres/${actual.id}`, null, "DELETE"); setElegido(null); })}>Borrar semestre vacío</button>}
             </div>
           </details>
           <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}>+</button>
         </div>
         {user.classroom_activo && (user.classroom
-          ? <button onClick={() => setImportando(true)}>Importar cambios de Classroom</button>
+          ? <button onClick={() => { setPantalla(null); setImportando(true); }}>Importar cambios de Classroom</button>
           : <a className="boton" href="/api/google/conectar">Conectar Google</a>)}
         <details className="menu perfil">
-          <summary aria-label="Mi cuenta">{user.email[0].toUpperCase()}</summary>
+          <summary aria-label="Mi cuenta">{(user.nombre || user.email)[0].toUpperCase()}</summary>
           <div>
+            {user.nombre && <b>{user.nombre}</b>}
             <small>{user.email}</small>
+            <button className="suave" onClick={(e) => { setImportando(false); setPantalla("ajustes"); e.currentTarget.closest("details").open = false; }}>Ajustes</button>
             {user.classroom_activo && <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
             <button className="suave" onClick={salir}>Salir</button>
           </div>
@@ -81,20 +87,26 @@ export default function App() {
         {nuevoSem && <Form boton="Crear semestre" onSend={(d) => hacer(async () => { setElegido((await api("/semestres", d)).id); setNuevoSem(false); })}>
           <input name="nombre" placeholder="Nombre del semestre" required autoFocus />
         </Form>}
-        {importando && <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />}
+        {importando ? <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />
+          : pantalla === "ajustes" ? <Ajustes user={user} setUser={setUser} hacer={hacer} volver={cerrar} salir={salir} />
+          : pantalla === "pendientes" ? <Pendientes materias={delSemestre} hacer={hacer} volver={cerrar} />
+          : pantalla === "cambios" ? <Cambios lista={porRevisar} hacer={hacer} volver={cerrar} />
+          : <>
         <nav>{[["materias", "Materias"], ["calendario", "Calendario"]].map(([k, n]) =>
           <button key={k} className={pestana === k ? "activa" : "suave"} onClick={() => { setPestana(k); setAbierta(null); setVerPromedios(false); setCreando(false); }}>{n}</button>)}</nav>
         {pestana === "calendario" ? <Calendario todas={materias} semestres={semestres} semestre={actual?.id} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} />
           : verPromedios ? <Promedios nombre={actual?.nombre} materias={delSemestre} hacer={hacer} volver={() => setVerPromedios(false)} />
           : creando ? <NuevaMateria semestre={actual?.id} hacer={hacer} api={api} volver={() => setCreando(false)} />
           : materia ? <Materia key={materia.id} inicial={tarea} m={materia} hacer={hacer} semestres={semestres} volver={() => setAbierta(null)} /> : <>
-            <div className="acciones">
-              <button onClick={() => setVerPromedios(true)}>Calcular promedios generales</button>
-              <Cambios lista={cambios.filter((c) => c.semestre_id === actual?.id)} hacer={hacer} api={api} />
-              <Agenda materias={delSemestre} hacer={hacer} api={api} />
-            </div>
-            <div className="acciones">
-              <button className="suave" onClick={() => setCreando(true)}>+ Crear materia</button>
+            <div className="inicio">
+              <div className="acciones">
+                {porRevisar.length > 0 && <button className="suave" onClick={() => setPantalla("cambios")}>Revisar cambios ({porRevisar.length})</button>}
+                <BotonPendientes materias={delSemestre} abrir={() => setPantalla("pendientes")} />
+              </div>
+              <div className="derecha">
+                <button onClick={() => setVerPromedios(true)}>Calcular promedios generales</button>
+                <button className="suave" onClick={() => setCreando(true)}>+ Crear materia</button>
+              </div>
             </div>
             <div className="rejilla">{delSemestre.map((m) => <div key={m.id} className="tarjeta">
               <button onClick={() => abrir(m.id)}><span className="banner" style={{ background: color(m) }}>{m.nombre}</span></button>
@@ -107,6 +119,7 @@ export default function App() {
               </div>
               <MenuMateria m={m} semestres={semestres} hacer={hacer} />
             </div>)}</div>
+          </>}
           </>}
       </>
     </main>
