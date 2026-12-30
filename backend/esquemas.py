@@ -15,6 +15,11 @@ class MateriaIn(Base):
     color: str | None = Field(None, pattern="^#[0-9a-fA-F]{6}$")
     nombre: str = Field(min_length=1)
     modo: Literal["puntos", "igual"] = "puntos"
+    asistencia: float | None = Field(None, ge=0, le=100)
+    asistencia_min: float | None = Field(None, ge=0, le=100)
+    mejora: float | None = Field(None, ge=0, le=100)
+    recup_max: float | None = Field(None, ge=0, le=100)
+    auto_min: float | None = Field(None, ge=0, le=100)
     piso: float | None = Field(None, ge=0, le=100)
     redondeo: Literal[0, 1] | None = None
     tope: float | None = Field(None, ge=100, le=200)
@@ -22,6 +27,8 @@ class MateriaIn(Base):
 class CategoriaIn(Base):
     nombre: str = Field(min_length=1)
     padre_id: int | None = None
+    tiempo: Literal["recientes", "antiguas"] | None = None
+    opcional: bool | None = None
     quitar: int | None = Field(None, ge=0)
     mejores: int | None = Field(None, ge=0)
     minimo: float | None = Field(None, ge=0, le=100)
@@ -36,6 +43,8 @@ class TareaIn(Base):
     fecha: date | None = None
     entregada: bool | None = None
     ignorada: bool | None = None
+    recuperacion: float | None = Field(None, ge=0)
+    sustituye: bool | None = None
     estado: Literal["pendiente", "ausente", "incompleta", "exenta"] | None = None
     peso: float | None = Field(None, ge=0)
     minimo: float | None = Field(None, ge=0, le=100)

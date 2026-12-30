@@ -7,7 +7,7 @@ import Resultado, { Barras, diez } from "./Resultado";
 import Llenar, { BotonCalificar, Botones } from "../componentes/Esperado";
 import Cats from "../componentes/OpcionesCategoria";
 import CamposExtra, { datosExtra } from "../componentes/Extra";
-import { Desglose } from "../componentes/Reglas";
+import { Desglose, ReglasMateria } from "../componentes/Reglas";
 import Actividad from "../componentes/Actividad";
 import Barra from "../componentes/Barra";
 import Form from "../componentes/Form";
@@ -69,6 +69,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
               <label>Redondeo <select value={m.redondeo ?? ""} onChange={(e) => editarMateria({ redondeo: num(e.target.value) })}><option value="">Sin redondeo</option><option value="0">A entero</option><option value="1">A un decimal</option></select></label>
               <label>Mínimo final (%) <input type="number" min="0" max="100" defaultValue={m.piso ?? ""} onBlur={(e) => editarMateria({ piso: num(e.target.value) })} /></label>
             </>}
+            <ReglasMateria m={m} editar={editarMateria} />
             <button onClick={() => listo(editarMateria({ meta: meta === null ? null : meta * 10 / escala }))}>Guardar meta</button>
           </>}
         </section>

@@ -30,14 +30,35 @@ def promedios(materia, cats, tareas, activas=frozenset(), escala=10, efectos=Tru
         return ok
 
     hijas = lambda cid: [c for c in cats if c.padre_id == cid and c.porcentaje > 0]
+    sustitutos = [t for t in normales if regla("final", t, "sustituye")]
+    normales = [t for t in normales if t not in sustitutos]
+    orden = lambda t: (getattr(t, "fecha", None) or "", t.id)
     resto = 100 - sum(c.porcentaje for c in hijas(None))
     total = sum(c.porcentaje for c in hijas(None)) + max(resto, 0)
 
     def calcular(base_nota, normalizar=True, detalle=None):
         def nota(t):  # ausente sin calificación = 0; pendiente nunca es 0
-            if t.calificacion is None and regla("estados", t, "estado") == "ausente":
-                return 0
-            return base_nota(t)
+            ausente = t.calificacion is None and regla("estados", t, "estado") == "ausente"
+            v = 0 if ausente else base_nota(t)
+            if (rec := regla("recuperacion", t, "recuperacion")) is not None:
+                tope_rec = getattr(materia, "recup_max", None)
+                v = max(v or 0, min(rec, (100 if tope_rec is None else tope_rec) * t.puntos_max / 100))
+            if v is not None and (piso := regla("automin", materia, "auto_min")):
+                v = max(v, piso * t.puntos_max / 100)
+            return v
+
+        notas = {t.id: nota(t) for t in normales}
+        for f in sustitutos:  # el final cambia tu peor nota (de su categoría) si es mejor
+            v = nota(f)
+            iguales = [t for t in normales if notas[t.id] is not None and t.puntos_max > 0
+                       and (f.categoria_id is None or t.categoria_id == f.categoria_id)]
+            if v is None or f.puntos_max <= 0 or not iguales:
+                continue
+            peor = min(iguales, key=lambda t: notas[t.id] / t.puntos_max)
+            if v / f.puntos_max > notas[peor.id] / peor.puntos_max:
+                notas[peor.id] = v / f.puntos_max * peor.puntos_max
+                if detalle is not None:
+                    detalle["cambios"].append(f"{f.titulo} sustituyó a {peor.titulo}")
         def ganados(destino):  # puntos extra, proporcionales a lo que sacaste en la especial
             return sum(x.extra_puntos * (nota(x) or 0) / x.puntos_max if x.puntos_max > 0 else x.extra_puntos
                        for x in extras if destino(x))
@@ -46,15 +67,15 @@ def promedios(materia, cats, tareas, activas=frozenset(), escala=10, efectos=Tru
             """(valor de 0 a 1, peso) de lo que ya tiene datos dentro de una categoría."""
             res = []
             for h in hijas(cid):
-                sub = partes(h.id)
+                sub = [(v, p) for v, p, *_ in partes(h.id)]
                 if sub:
                     valor = sum(v * p for v, p in sub) / sum(p for _, p in sub)
                     bono = ganados(lambda x: x.extra_categoria_id == h.id) / 100
-                    res.append((valor + bono, h.porcentaje))
+                    res.append((valor + bono, h.porcentaje, True, bool(regla("opcionales", h, "opcional"))))
                     if detalle is not None:
                         detalle["categorias"][h.id] = (valor + bono) * 100
             libre = 100 - sum(c.porcentaje for c in hijas(cid))
-            items = [(nota(t), t, ganados(lambda x: x.extra_tarea_id == t.id))
+            items = [(notas[t.id], t, ganados(lambda x: x.extra_tarea_id == t.id))
                      for t in normales if efectiva(t.categoria_id) == cid and t.puntos_max > 0]
             items = [(n + e, t) for n, t, e in items if n is not None]
             c = por_id.get(cid)
@@ -72,17 +93,33 @@ def promedios(materia, cats, tareas, activas=frozenset(), escala=10, efectos=Tru
                     w = [1] * len(items)
                 else:
                     w = [t.puntos_max for _, t in items]
+                if modo := regla("tiempo", c, "tiempo"):
+                    fechas = sorted((t for _, t in items), key=orden, reverse=modo == "antiguas")
+                    w = [p * (fechas.index(t) + 1) for p, (_, t) in zip(w, items)]
                 if sum(w) > 0:
-                    res.append((sum(p * n / t.puntos_max for p, (n, t) in zip(w, items)) / sum(w), libre))
+                    res.append((sum(p * n / t.puntos_max for p, (n, t) in zip(w, items)) / sum(w), libre, False, False))
+            fijas = [x for x in res if not x[3]]
+            if fijas:  # una categoría opcional solo cuenta si te sube
+                media = sum(v * p for v, p, *_ in fijas) / sum(x[1] for x in fijas)
+                res = [x for x in res if not x[3] or x[0] > media]
             return res
 
         datos = partes(None)
         if not datos:
             return None
+        if "dinamicos" in activas:
+            cats_con = sorted((x for x in datos if x[2]), key=lambda x: -x[0])
+            pesos = sorted((x[1] for x in cats_con), reverse=True)  # el mayor % a tu mejor categoría
+            datos = [(x[0], p) for x, p in zip(cats_con, pesos)] + [x for x in datos if not x[2]]
+        datos = [(x[0], x[1]) for x in datos]
         base = sum(p for _, p in datos) if normalizar else total
         # si los porcentajes suman más de 100 (ej. 110), se puede pasar de 100
         final = 100 * sum(v * p for v, p in datos) / base * max(1, total / 100)
         final += ganados(lambda x: x.extra_tarea_id is None and x.extra_categoria_id is None)
+        if (extra := regla("mejora", materia, "mejora")):
+            hechas = sorted((t for t in normales if t.calificacion is not None and t.puntos_max > 0), key=orden)
+            if len(hechas) > 1 and hechas[-1].calificacion / hechas[-1].puntos_max > hechas[0].calificacion / hechas[0].puntos_max:
+                final += extra
         final = max(0, min(final, tope))
         if "limites" in activas:
             final = max(final, getattr(materia, "piso", None) or 0)
@@ -95,7 +132,7 @@ def promedios(materia, cats, tareas, activas=frozenset(), escala=10, efectos=Tru
         return round(final, 2)
 
     pendiente = lambda v: lambda t: t.calificacion if t.calificacion is not None else v(t)
-    info = {"categorias": {}, "descartadas": []}
+    info = {"categorias": {}, "descartadas": [], "cambios": []}
     real = calcular(lambda t: t.calificacion, detalle=info)
     res = {"real": real,
            "esperado": calcular(pendiente(lambda t: t.esperada or 0)),  # sin esperada = 0
@@ -136,16 +173,21 @@ def promedios(materia, cats, tareas, activas=frozenset(), escala=10, efectos=Tru
                        for c in cats if c.id in info["categorias"]]
     res["descartadas"] = info["descartadas"]
     res["efectos"] = {}
-    for k in activas & {"estados", "pesos", "seleccion", "limites"}:
+    for k in activas & {"estados", "pesos", "seleccion", "limites", "tiempo", "opcionales", "dinamicos", "final", "recuperacion", "automin", "mejora"}:
         sin = promedios(materia, cats, tareas, activas - {k}, escala, False)["real"]
         if real is not None and sin is not None and abs(real - sin) >= 0.01:
             res["efectos"][k] = round(real - sin, 2)
+    res["cambios"] = info["cambios"]
     res["requisitos"] = []
     if "requisitos" in activas:
         revisar = [(t.titulo, t.minimo, None if t.calificacion is None or not t.puntos_max else 100 * t.calificacion / t.puntos_max)
                    for t in normales if getattr(t, "minimo", None)]
         revisar += [(c.nombre, c.minimo, info["categorias"].get(c.id)) for c in cats if getattr(c, "minimo", None)]
         res["requisitos"] = [{"nombre": n, "minimo": m, "cumple": None if v is None else v >= m - 1e-9} for n, m, v in revisar]
+    if "asistencia" in activas and getattr(materia, "asistencia_min", None):
+        a = materia.asistencia
+        res["requisitos"].append({"nombre": "asistencia", "minimo": materia.asistencia_min,
+                                  "cumple": None if a is None else a >= materia.asistencia_min})
     return res
 
 def detalle(db, m, u):

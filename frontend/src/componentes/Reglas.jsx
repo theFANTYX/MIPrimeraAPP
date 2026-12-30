@@ -10,6 +10,14 @@ const LISTA = [
   ["seleccion", "Quitar peores o contar mejores", "Se configura al editar cada categoría."],
   ["requisitos", "Mínimos obligatorios", "Avisa si no cumples el mínimo de una actividad o categoría."],
   ["limites", "Redondeo y mínimo final", "Se configura en la Meta de cada materia."],
+  ["tiempo", "Recientes o antiguas pesan más", "Peso creciente según la fecha. Se elige en cada categoría."],
+  ["opcionales", "Categorías opcionales", "Solo cuentan si te suben el promedio."],
+  ["dinamicos", "Pesos dinámicos", "El porcentaje más alto va a tu mejor categoría."],
+  ["final", "Examen final sustituto", "Reemplaza tu peor nota si te fue mejor."],
+  ["recuperacion", "Recuperación", "Segunda oportunidad en una actividad, con tope opcional."],
+  ["mejora", "Bono por mejora", "Puntos si tu última nota supera a la primera."],
+  ["automin", "Mínimo automático", "Ninguna calificación baja de cierto porcentaje."],
+  ["asistencia", "Asistencia como requisito", "Avisa si no cumples la asistencia mínima."],
   ["letras", "Letras o niveles", "Muestra tu promedio como letra o nivel."],
 ];
 
@@ -25,7 +33,7 @@ export function Interruptores({ user, guardar }) {
   );
 }
 
-const NOMBRES = { estados: "Exentas y ausentes", pesos: "Pesos por actividad", seleccion: "Selección de notas", limites: "Redondeo y mínimo" };
+const NOMBRES = { estados: "Exentas y ausentes", pesos: "Pesos por actividad", seleccion: "Selección de notas", limites: "Redondeo y mínimo", tiempo: "Peso por fecha", opcionales: "Categorías opcionales", dinamicos: "Pesos dinámicos", final: "Examen sustituto", recuperacion: "Recuperación", automin: "Mínimo automático", mejora: "Bono por mejora" };
 const pts = (n) => Math.round(n * escala) / 100;
 
 export function Desglose({ m }) {
@@ -41,6 +49,7 @@ export function Desglose({ m }) {
         {p.desglose.map((d, i) => <p key={i}>{d.nombre}: {d.valor}% (vale {d.peso}%)</p>)}
         {!p.desglose.length && <p>Todas las actividades cuentan juntas.</p>}
         {p.descartadas.length > 0 && <p>No se cuentan: {p.descartadas.join(", ")}</p>}
+        {p.cambios.map((c) => <p key={c}>{c}</p>)}
         {especiales.map((t) => <p key={t.id}>Especial: {t.titulo} ({t.extra_puntos} puntos)</p>)}
         {Object.entries(p.efectos).map(([k, v]) => <p key={k}>{NOMBRES[k]}: {v > 0 ? "+" : ""}{pts(v)}</p>)}
         <p><b>Promedio: {pts(p.real)}</b></p>
@@ -49,4 +58,12 @@ export function Desglose({ m }) {
       {activa("estados") && m.tareas.some((t) => t.estado === "exenta") && <p className="pista">Las actividades exentas no cuentan.</p>}
     </>
   );
+}
+
+// Reglas de toda la materia (solo las activadas)
+export function ReglasMateria({ m, editar }) {
+  return [["mejora", "mejora", "Puntos por mejorar (sobre 100)"], ["recuperacion", "recup_max", "Máximo en recuperación (%)"],
+    ["automin", "auto_min", "Calificación mínima automática (%)"], ["asistencia", "asistencia", "Tu asistencia (%)"], ["asistencia", "asistencia_min", "Asistencia mínima (%)"]]
+    .filter(([f]) => activa(f)).map(([, k, texto]) => <label key={k}>{texto} <input type="number" min="0" max="100" defaultValue={m[k] ?? ""}
+      onBlur={(e) => editar({ [k]: e.target.value === "" ? null : Number(e.target.value) })} /></label>);
 }

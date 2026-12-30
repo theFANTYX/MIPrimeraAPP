@@ -13,11 +13,11 @@ class Base(DeclarativeBase):
 def actualizar_tablas():
     """create_all no agrega columnas a tablas que ya existen: se agregan aquí."""
     nuevas = {"users": {"nombre": "VARCHAR", "escala": "INTEGER", "funciones": "VARCHAR"},
-              "materias": {"semestre_id": "INTEGER", "color": "VARCHAR", "meta": "FLOAT", "tope": "FLOAT", "piso": "FLOAT", "redondeo": "INTEGER"},
-              "categorias": {"padre_id": "INTEGER", "quitar": "INTEGER", "mejores": "INTEGER", "minimo": "FLOAT"},
+              "materias": {"semestre_id": "INTEGER", "color": "VARCHAR", "meta": "FLOAT", "tope": "FLOAT", "piso": "FLOAT", "redondeo": "INTEGER", "asistencia": "FLOAT", "asistencia_min": "FLOAT", "mejora": "FLOAT", "recup_max": "FLOAT", "auto_min": "FLOAT"},
+              "categorias": {"padre_id": "INTEGER", "quitar": "INTEGER", "mejores": "INTEGER", "minimo": "FLOAT", "tiempo": "VARCHAR", "opcional": "BOOLEAN"},
               "tareas": {"entregada": "BOOLEAN", "tarde": "BOOLEAN", "enlace": "VARCHAR",
                          "ignorada": "BOOLEAN",
-                         "extra_puntos": "FLOAT", "extra_tarea_id": "INTEGER", "extra_categoria_id": "INTEGER", "estado": "VARCHAR", "peso": "FLOAT", "minimo": "FLOAT"}}
+                         "extra_puntos": "FLOAT", "extra_tarea_id": "INTEGER", "extra_categoria_id": "INTEGER", "estado": "VARCHAR", "peso": "FLOAT", "minimo": "FLOAT", "recuperacion": "FLOAT", "sustituye": "BOOLEAN"}}
     for tabla, columnas in nuevas.items():
         ya = [c["name"] for c in inspect(engine).get_columns(tabla)]
         with engine.begin() as con:

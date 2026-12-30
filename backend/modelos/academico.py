@@ -19,6 +19,11 @@ class Materia(Base):
     semestre_id: Mapped[int | None]
     color: Mapped[str | None]
     meta: Mapped[float | None]
+    asistencia: Mapped[float | None]
+    asistencia_min: Mapped[float | None]
+    mejora: Mapped[float | None]      # puntos (sobre 100) si mejoraste
+    recup_max: Mapped[float | None]   # tope % de una recuperación
+    auto_min: Mapped[float | None]    # calificación mínima automática %
     piso: Mapped[float | None]
     redondeo: Mapped[int | None]  # 0 = entero, 1 = un decimal
     tope: Mapped[float | None]  # calificación máxima en % (110, etc.)
@@ -37,6 +42,8 @@ class Categoria(Base):
     materia_id: Mapped[int] = mapped_column(ForeignKey("materias.id"), index=True)
     nombre: Mapped[str]
     porcentaje: Mapped[float]
+    tiempo: Mapped[str | None]   # "recientes" o "antiguas" pesan más
+    opcional: Mapped[bool | None]
     quitar: Mapped[int | None]   # descarta las N peores
     mejores: Mapped[int | None]  # solo cuentan las N mejores
     minimo: Mapped[float | None]
@@ -57,6 +64,8 @@ class Tarea(Base):
     tarde: Mapped[bool | None]
     enlace: Mapped[str | None]
     # Actividad especial (puntos extra): sin destino = a toda la materia
+    recuperacion: Mapped[float | None]
+    sustituye: Mapped[bool | None]  # examen final que reemplaza tu peor nota
     estado: Mapped[str | None]
     peso: Mapped[float | None]
     minimo: Mapped[float | None]

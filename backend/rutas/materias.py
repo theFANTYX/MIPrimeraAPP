@@ -28,7 +28,7 @@ def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=
     m.modo = d.modo
     if "meta" in d.model_fields_set:
         m.meta = d.meta
-    for k in ("piso", "redondeo"):
+    for k in ("piso", "redondeo", "asistencia", "asistencia_min", "mejora", "recup_max", "auto_min"):
         if k in d.model_fields_set:
             setattr(m, k, getattr(d, k))
     if d.tope:

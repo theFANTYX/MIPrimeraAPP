@@ -21,7 +21,7 @@ def editar_categoria(id: int, d: CategoriaIn, u: User = Depends(usuario_actual),
     c = hija(db, u, Categoria, id)
     validar_suma(db, c.materia_id, d.porcentaje, excepto=id, padre_id=c.padre_id)
     c.nombre, c.porcentaje = d.nombre, d.porcentaje
-    for k in ("quitar", "mejores", "minimo"):
+    for k in ("quitar", "mejores", "minimo", "tiempo", "opcional"):
         if k in d.model_fields_set:
             setattr(c, k, getattr(d, k))
     return guardar(db, c)
