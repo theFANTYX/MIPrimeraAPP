@@ -1,4 +1,5 @@
 // Editar una categoría viendo cómo se reparte el 100% en una gráfica de pastel
+import { confirmar } from "../dialogos";
 import Ayuda from "../componentes/Ayuda";
 import { useState } from "react";
 import { activa } from "../util";
@@ -22,7 +23,7 @@ export default function Categoria({ m, c, hacer, api, volver }) {
   if (asignar) return <Asignar m={m} c={c} hacer={hacer} volver={() => setAsignar(false)} />;
   return (
     <article>
-      <button className="suave" onClick={() => ((nombre === c.nombre && Number(pct) === c.porcentaje) || confirm("¿Salir sin guardar los cambios?")) && volver()}>‹ {m.nombre}</button>
+      <button className="suave" onClick={async () => ((nombre === c.nombre && Number(pct) === c.porcentaje) || (await confirmar("¿Salir sin guardar los cambios?"))) && volver()}>‹ {m.nombre}</button>
       <section>
         <div className="pastel" role="img" aria-label="Reparto de porcentajes" style={{ background: `conic-gradient(${pastel})` }} />
         {todas.map((x, i) => <p key={x.id} className="leyenda"><i style={{ background: x.id ? TONOS[i % TONOS.length] : "#cbd5e1" }} />{x.nombre}: {x.porcentaje}%</p>)}

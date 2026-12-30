@@ -1,10 +1,10 @@
 /* Apariencia de toda la app. Cambia los colores aquí. */
-:root { color-scheme: light dark; --fondo: #eef1f4; --tarjeta: #fff; --texto: #1b2430; --borde: #d5dbe3; --acento: #1f5c99 }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { --fondo: #2b2f36; --tarjeta: #383d47; --texto: #f0f3f7; --borde: #565e6c; --acento: #3b8ff5 } }
+:root { color-scheme: light dark; --fondo: #f3f6fa; --tarjeta: #fff; --texto: #1d3557; --borde: #dbe3ee; --acento: #2f6cb0; --claro: #dcecfb; --verde: #5cb88a; --amarillo: #f7d36b; --coral: #e76f61; --morado: #9b87d6 }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { --fondo: #232935; --tarjeta: #303848; --texto: #eef3fa; --borde: #48536a; --acento: #3f7fcb; --claro: #34496b } }
 :root[data-tema="claro"] { color-scheme: light }
-:root[data-tema="oscuro"] { color-scheme: dark; --fondo: #2b2f36; --tarjeta: #383d47; --texto: #f0f3f7; --borde: #565e6c; --acento: #3b8ff5 }
+:root[data-tema="oscuro"] { color-scheme: dark; --fondo: #232935; --tarjeta: #303848; --texto: #eef3fa; --borde: #48536a; --acento: #3f7fcb; --claro: #34496b }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--fondo); color: var(--texto); font-family: system-ui, sans-serif }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: Nunito, system-ui, sans-serif }
 main { max-width: 900px; margin: auto; padding: 16px }
 input, select { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px; padding: 8px; margin: 2px; max-width: 100% }
 input[type=number] { width: 90px }
@@ -39,7 +39,7 @@ summary { cursor: pointer }
 .dia.hoy { border: 2px solid var(--acento) }
 .dia.sel { outline: 3px solid var(--acento) }
 .dia small { color: #fff; border-radius: 3px; padding: 1px 3px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .7rem }
-.ocupado button { pointer-events: none; opacity: .5 } /* evita doble clic */
+.ocupado button { pointer-events: none } /* evita doble clic */
 /* Barra superior y cuenta */
 .barra { display: flex; align-items: center; gap: 8px }
 .barra h1 { flex: 1; font-size: 1.25rem; margin: 0 }
@@ -159,7 +159,7 @@ main:has(.rejilla) { max-width: 1200px }
 /* Semestre vacío */
 .vacio { min-height: 55vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center }
 .vacio button { width: 100%; max-width: 360px; padding: 18px; font-size: 1.15rem }
-.vacio button.grande { background: #f5b800; border-color: #f5b800; color: #1b2430; font-size: 1.6rem; font-weight: 700; padding: 30px }
+.vacio button.grande { background: var(--amarillo); border-color: var(--amarillo); color: #1b2430; font-size: 1.6rem; font-weight: 700; padding: 30px }
 .pista { color: var(--texto); opacity: .65; font-size: .9rem }
 .semestre-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--borde); padding: 8px 0 }
 .semestre-fila > button, .semestre-fila > details { margin-left: auto }
@@ -203,3 +203,48 @@ a.boton.suave { background: transparent; color: var(--texto); border: 1px solid 
 .tutorial > div { width: min(340px, 100%); background: var(--tarjeta); border-radius: 16px; padding: 20px; text-align: center }
 .codigo { z-index: 60 }
 .clave { font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 700; user-select: all; overflow-wrap: anywhere }
+/* Rumbo: formas suaves, jerarquía y accesibilidad */
+button, .boton { border-radius: 999px; min-height: 42px; font-weight: 600 }
+input, select { border-radius: 12px; min-height: 42px; font: inherit }
+input[type=checkbox] { min-height: 24px }
+section, .panel, main form, .carta { border-radius: 18px; box-shadow: 0 2px 10px rgb(29 53 87 / .06) }
+.tarjeta, .banner { border-radius: 20px }
+.menu > div, .tutorial > div { border-radius: 16px }
+section h3 { color: var(--texto); font-weight: 800 }
+button.suave { background: var(--tarjeta) }
+.acciones button.suave { background: var(--claro); border-color: transparent }
+.dia { border-radius: 10px }
+:focus-visible { outline: 3px solid var(--morado); outline-offset: 2px }
+.falla, .cuerpo li small.vencida { color: var(--coral) }
+.icono { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+.marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 800 }
+.marca svg { width: 32px; height: 32px }
+.portada .marca svg { width: 56px; height: 56px }
+nav button { display: flex; align-items: center; justify-content: center; gap: 6px }
+/* Ventanas, avisos y guardado */
+.ventana { width: min(360px, 92vw); border: 1px solid var(--borde); border-radius: 20px; padding: 20px; background: var(--tarjeta); color: var(--texto); text-align: center }
+.ventana::backdrop { background: rgb(20 30 50 / .55) }
+.ventana input { width: 100% }
+main .aviso, main .guardando { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 45; width: max-content; max-width: 92vw; margin: 0; padding: 10px 18px; border-radius: 999px; background: var(--texto); color: var(--fondo); font-weight: 600 }
+main .aviso:empty { display: none }
+.guardando { display: flex; align-items: center; gap: 8px }
+.guardando i { width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: girar .8s linear infinite }
+@keyframes girar { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important } }
+/* Celular */
+@media (max-width: 600px) {
+  main { padding: 12px 12px 90px }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 6px; background: var(--tarjeta); border-top: 1px solid var(--borde); border-bottom: 0 }
+  nav button { border-radius: 999px }
+  main .aviso, main .guardando { bottom: 80px }
+  .inicio { flex-wrap: wrap }
+  .rejilla { grid-template-columns: 1fr }
+  .mes { gap: 2px }
+  .dia { min-height: 56px; padding: 2px }
+  .renglon { grid-template-columns: 1fr auto; gap: 6px }
+  .ficha strong { font-size: 3rem }
+}
+.barra .marca { margin-right: 4px }
+@media (max-width: 600px) { .barra .marca { font-size: 0; gap: 0 } }
+.banner { filter: saturate(.7) }
+@media (max-width: 600px) { .tarjeta .banner { min-height: 100px } .cuerpo { min-height: 0 } }

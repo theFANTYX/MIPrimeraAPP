@@ -1,4 +1,5 @@
 // Crear materia paso a paso: solo el nombre es obligatorio
+import { confirmar } from "../dialogos";
 import { useState } from "react";
 import { COLORES } from "../componentes/MenuMateria";
 import Barra from "../componentes/Barra";
@@ -24,7 +25,7 @@ export default function NuevaMateria({ semestre, hacer, api, volver }) {
   };
   return (
     <article>
-      <button className="suave" onClick={() => (paso ? setPaso(paso - 1) : (!d.nombre.trim() || confirm("¿Salir sin crear la materia?")) && volver())}>‹ Atrás</button>
+      <button className="suave" onClick={async () => (paso ? setPaso(paso - 1) : (!d.nombre.trim() || (await confirmar("¿Salir sin crear la materia?"))) && volver())}>‹ Atrás</button>
       <section>
         <small>Paso {paso + 1} de 4</small>
         <p className="pista">Solo el nombre es obligatorio; lo demás puedes cambiarlo después.</p>

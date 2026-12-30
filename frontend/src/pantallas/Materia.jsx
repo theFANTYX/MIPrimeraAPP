@@ -1,4 +1,6 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
+import Icono from "../componentes/Icono";
+import { confirmar } from "../dialogos";
 import Tutorial from "../componentes/Tutorial";
 import Ayuda from "../componentes/Ayuda";
 import { useState } from "react";
@@ -18,7 +20,7 @@ import { api } from "../api";
 import { activa, aEscala, arbol, color, corta, escala, necesito, num } from "../util";
 
 // Menú de tres puntitos
-const Menu = ({ children }) => <details className="menu"><summary aria-label="Más opciones">⋮</summary><div>{children}</div></details>;
+const Menu = ({ children }) => <details className="menu"><summary aria-label="Más opciones"><Icono n="puntos" /></summary><div>{children}</div></details>;
 
 export default function Materia({ m, hacer, semestres, volver, inicial = null }) {
   const [abierta, setAbierta] = useState(inicial); // actividad con el detalle visible
@@ -31,7 +33,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const [pend, setPend] = useState(false);
   const p = m.promedios;
   const cambiar = (t, c) => hacer(() => api(`/tareas/${t.id}`, c, "PATCH"));
-  const borrar = (ruta, nombre, despues) => confirm(`¿Borrar ${nombre}?`) && hacer(async () => { await api(ruta, null, "DELETE"); despues?.(); });
+  const borrar = async (ruta, nombre, despues) => (await confirmar(`¿Borrar ${nombre}?`)) && hacer(async () => { await api(ruta, null, "DELETE"); despues?.(); });
   const editarMateria = (c) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, ...c }, "PUT"));
   // Categorías en orden, "Sin categoría" hasta abajo
   const grupos = [...arbol(m.categorias), { id: null, nombre: "Sin categoría" }];
@@ -73,7 +75,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
               <label>Redondeo <select value={m.redondeo ?? ""} onChange={(e) => editarMateria({ redondeo: num(e.target.value) })}><option value="">Sin redondeo</option><option value="0">A entero</option><option value="1">A un decimal</option></select></label>
               <label>Mínimo final (%) <input type="number" min="0" max="100" defaultValue={m.piso ?? ""} onBlur={(e) => editarMateria({ piso: num(e.target.value) })} /></label>
             </>}
-            <ReglasMateria m={m} editar={editarMateria} />
+            {["mejora", "recuperacion", "automin", "asistencia"].some(activa) && <details><summary>Reglas avanzadas</summary><ReglasMateria m={m} editar={editarMateria} /></details>}
             <button onClick={() => listo(editarMateria({ meta: meta === null ? null : meta * 10 / escala }))}>Guardar meta</button>
           </>}
         </section>

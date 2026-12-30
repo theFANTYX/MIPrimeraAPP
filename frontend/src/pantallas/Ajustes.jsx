@@ -1,4 +1,5 @@
 // Ajustes: tema, nombre de usuario y borrar cuenta
+import { confirmar } from "../dialogos";
 import { AjustesTutoriales } from "../componentes/Tutorial";
 import Ayuda from "../componentes/Ayuda";
 import { useEffect, useRef, useState } from "react";
@@ -30,9 +31,9 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
     }, "Guardado");
   }, []);
   const [t, setT] = useState(temaGuardado);
-  const borrar = (d) => confirm("¿Borrar tu cuenta y todos tus datos? No se puede deshacer.")
+  const borrar = async (d) => (await confirmar("¿Borrar tu cuenta y todos tus datos? No se puede deshacer."))
     && hacer(async () => { await api("/auth/borrar", d); ultimo.current = null; await salir(); }, "Cuenta borrada");
-  const borrarSemestre = (s, d) => confirm(d ? `¿Borrar ${s.nombre} con todas sus materias? No se puede deshacer.` : `¿Borrar ${s.nombre}?`)
+  const borrarSemestre = async (s, d) => (await confirmar(d ? `¿Borrar ${s.nombre} con todas sus materias? No se puede deshacer.` : `¿Borrar ${s.nombre}?`))
     && hacer(async () => { await (d ? api(`/semestres/${s.id}/borrar`, d) : api(`/semestres/${s.id}`, null, "DELETE")); alBorrar(); }, "Semestre borrado");
   return (
     <article className="pantalla">

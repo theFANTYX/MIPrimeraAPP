@@ -1,3 +1,5 @@
+import Icono, { Marca } from "./componentes/Icono";
+import { confirmar } from "./dialogos";
 import Codigo from "./componentes/Codigo";
 import Tutorial, { usuarioTutorial } from "./componentes/Tutorial";
 import Ayuda from "./componentes/Ayuda";
@@ -61,6 +63,11 @@ export default function App() {
     try { const texto = await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(typeof texto === "string" ? texto : listo); return true; }
     catch (e) { setMsg(e.message); return false; }
   };
+  useEffect(() => {
+    if (!user || !msg || msg === "Cargando…") return;
+    const t = setTimeout(() => setMsg(""), 4000);
+    return () => clearTimeout(t);
+  }, [msg, user]);
   if (revisando) return <Cargando />;
   if (!user) return <Acceso msg={msg} limpiar={() => setMsg("")} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
   const salir = () => hacer(async () => { setPantalla(null); await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
@@ -68,16 +75,17 @@ export default function App() {
     <main className={msg === "Cargando…" ? "ocupado" : ""}>
       {user.codigo && <Codigo codigo={user.codigo} cerrar={() => setUser({ ...user, codigo: null })} />}
       <header className="barra">
+        <Marca />
         <div className="titulo">
           <h1>{actual?.nombre}</h1>
           <details className="menu" name="menu">
-            <summary aria-label="Cambiar de semestre">▾</summary>
+            <summary aria-label="Cambiar de semestre"><Icono n="flecha" /></summary>
             <div>
               {semestres.map((x) => <button key={x.id} className={x.id === actual?.id ? "" : "suave"} onClick={(e) => { setElegido(x.id); setImportando(false); setAbierta(null); setVerPromedios(false); setCreando(false); setPantalla(null); e.currentTarget.closest("details").open = false; }}>{x.nombre}</button>)}
               {actual && delSemestre.length === 0 && semestres.length > 1 && <button className="suave" onClick={() => hacer(async () => { await api(`/semestres/${actual.id}`, null, "DELETE"); setElegido(null); })}>Borrar semestre vacío</button>}
             </div>
           </details>
-          <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}>+</button>
+          <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}><Icono n="mas" /></button>
         </div>
         {user.classroom_activo && (user.classroom
           ? <button onClick={() => { setPantalla(null); setImportando(true); }}>Importar cambios de Classroom</button>
@@ -89,12 +97,12 @@ export default function App() {
             <small>{user.email}</small>
             <button className="suave" onClick={(e) => { setImportando(false); setPantalla("ajustes"); e.currentTarget.closest("details").open = false; }}>Ajustes</button>
             {user.classroom_activo && <a className="boton suave" href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
-            <button className="suave" onClick={() => confirm("¿Seguro que quieres cerrar sesión?") && salir()}>Salir</button>
+            <button className="suave" onClick={async () => (await confirmar("¿Seguro que quieres cerrar sesión?")) && salir()}>Salir</button>
           </div>
         </details>
       </header>
       <p role="status" className="aviso">{msg !== "Cargando…" && msg}</p>
-      {msg === "Cargando…" && <Cargando />}
+      {msg === "Cargando…" && <div className="guardando" role="status"><i />Guardando…</div>}
       <>
         {nuevoSem && <Form boton="Crear semestre" onSend={(d) => hacer(async () => { setElegido((await api("/semestres", d)).id); setNuevoSem(false); })}>
           <input name="nombre" placeholder="Nombre del semestre" required autoFocus />
@@ -107,7 +115,7 @@ export default function App() {
           : <>
         {pestana === "materias" && !materia && <Tutorial id="inicio" />}
         <nav>{[["materias", "Materias"], ["calendario", "Calendario"]].map(([k, n]) =>
-          <button key={k} className={pestana === k ? "activa" : "suave"} onClick={() => { setPestana(k); setAbierta(null); setVerPromedios(false); setCreando(false); }}>{n}</button>)}</nav>
+          <button key={k} aria-current={pestana === k} className={pestana === k ? "activa" : "suave"} onClick={() => { setPestana(k); setAbierta(null); setVerPromedios(false); setCreando(false); }}><Icono n={k} />{n}</button>)}</nav>
         {pestana === "calendario" ? <><Tutorial id="calendario" /><Calendario todas={materias} semestres={semestres} semestre={actual?.id} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} /></>
           : verPromedios ? <Promedios nombre={actual?.nombre} materias={delSemestre} hacer={hacer} volver={() => setVerPromedios(false)} />
           : creando ? <NuevaMateria semestre={actual?.id} hacer={hacer} api={api} volver={() => setCreando(false)} />

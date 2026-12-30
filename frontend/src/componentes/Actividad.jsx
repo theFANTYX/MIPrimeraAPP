@@ -1,4 +1,5 @@
 // Detalle de una actividad: nada se guarda hasta tocar "Aceptar cambios"
+import { confirmar } from "../dialogos";
 import Tutorial from "./Tutorial";
 import Ayuda from "./Ayuda";
 import { useState } from "react";
@@ -28,10 +29,10 @@ export default function Actividad({ m, t, hacer, volver }) {
   const especial = t.extra_puntos !== null;
   const tope = activa("tope") ? (m.tope || 100) / 100 : 1;
   const patch = (datos) => hacer(() => api(`/tareas/${t.id}`, datos, "PATCH"), "Guardado");
-  const aNormal = () => confirm(`¿Convertir "${t.titulo}" en actividad normal?`) && patch(datosExtra(null, "materia"));
-  const aEspecial = () => {
+  const aNormal = async () => (await confirmar(`¿Convertir "${t.titulo}" en actividad normal?`)) && patch(datosExtra(null, "materia"));
+  const aEspecial = async () => {
     const { puntos, sobre } = convertir;
-    if (confirm(`"${t.titulo}" dará ${puntos} puntos extra y ya no contará como actividad normal. ¿Confirmar?`)) patch(datosExtra(puntos, sobre));
+    if ((await confirmar(`"${t.titulo}" dará ${puntos} puntos extra y ya no contará como actividad normal. ¿Confirmar?`))) patch(datosExtra(puntos, sobre));
   };
   const numero = (k, texto) => <label>{texto} <input type="number" min="0" step="any" value={d[k] ?? ""} onChange={(e) => poner(k, e.target.value === "" ? null : Number(e.target.value))} /></label>;
   const guardar = () => hacer(() => api(`/tareas/${t.id}`, cambios, "PATCH"), "Guardado");
@@ -39,7 +40,7 @@ export default function Actividad({ m, t, hacer, volver }) {
 
   return (
     <article>
-      <button className="suave" onClick={() => (!hay || confirm("¿Salir sin guardar los cambios?")) && volver()}>‹ {m.nombre}</button>
+      <button className="suave" onClick={async () => (!hay || (await confirmar("¿Salir sin guardar los cambios?"))) && volver()}>‹ {m.nombre}</button>
       <header className="banner ficha" style={{ background: color(m) }}>
         <h2>{d.titulo}</h2>
         <strong>{d.calificacion ?? "–"} <small>/ {d.puntos_max}</small></strong>
@@ -71,14 +72,14 @@ export default function Actividad({ m, t, hacer, volver }) {
           {casilla("ignorada", "Ignorar pendiente")}
         </div>
       </div>
-      {["estados", "pesos", "requisitos", "recuperacion", "final"].some(activa) && <div className="panel">
+      {["estados", "pesos", "requisitos", "recuperacion", "final"].some(activa) && <details className="panel"><summary>Opciones avanzadas</summary>
         {activa("estados") && <label>Estado <select value={d.estado ?? ""} onChange={(e) => poner("estado", e.target.value || null)}>
           <option value="">Normal</option>{["pendiente", "ausente", "incompleta", "exenta"].map((x) => <option key={x}>{x}</option>)}</select></label>}
         {activa("pesos") && numero("peso", "Peso (las demás valen 1)")}
         {activa("requisitos") && numero("minimo", "Mínimo obligatorio (%)")}
         {activa("recuperacion") && numero("recuperacion", "Nota de recuperación (puntos)")}
         {activa("final") && casilla("sustituye", "Es examen final sustituto")}
-      </div>}
+      </details>}
       {convertir ? <div className="panel">
         <CamposExtra m={m} propia={t.id} puntos={convertir.puntos} sobre={convertir.sobre} onChange={(puntos, sobre) => setConvertir({ puntos, sobre })} />
         <button className="suave" onClick={() => setConvertir(null)}>Cancelar</button>
@@ -86,7 +87,7 @@ export default function Actividad({ m, t, hacer, volver }) {
       </div> : (especial || activa("extra")) && <button className="suave" disabled={hay} onClick={() => (especial ? aNormal() : setConvertir({ puntos: 1, sobre: "materia" }))}>
         {especial ? "Convertir en actividad normal" : "Convertir en actividad especial"}</button>}
       <div className="guardar">
-        <button className="suave" disabled={!hay} onClick={() => { if (!confirm("¿Descartar los cambios?")) return; setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>
+        <button className="suave" disabled={!hay} onClick={async () => { if (!(await confirmar("¿Descartar los cambios?"))) return; setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>
         <button disabled={!hay || !d.titulo.trim()} onClick={guardar}>Aceptar cambios</button>
       </div>
     </article>

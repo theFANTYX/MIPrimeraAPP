@@ -1,3 +1,4 @@
+import { confirmar } from "../dialogos";
 import Ayuda from "../componentes/Ayuda";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Cartas from "../componentes/Cartas";
@@ -54,7 +55,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
     });
   }, []);
 
-  const opcion = (elegir, curso, valor, texto, principal) => <button key={texto} className={principal ? "" : "suave"} onClick={() => (valor !== "nunca" || confirm("Ya no te preguntaremos por esta materia. ¿Seguro?")) && elegir([curso, valor])}>{texto}</button>;
+  const opcion = (elegir, curso, valor, texto, principal) => <button key={texto} className={principal ? "" : "suave"} onClick={async () => (valor !== "nunca" || (await confirmar("Ya no te preguntaremos por esta materia. ¿Seguro?"))) && elegir([curso, valor])}>{texto}</button>;
 
   const nueva = useRef();
   nueva.current = crear;
@@ -71,7 +72,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
 
   return (
     <article className="pantalla">
-      <button className="suave" onClick={() => confirm("¿Seguro que quieres cancelar la importación? Las materias que ya se crearon se quedan.") && cerrar()}>‹ Cancelar</button>
+      <button className="suave" onClick={async () => (await confirmar("¿Seguro que quieres cancelar la importación? Las materias que ya se crearon se quedan.")) && cerrar()}>‹ Cancelar</button>
       {pendientes ? <>
         <h3>Paso 2: organiza tus actividades</h3>
         <p className="pista">Desliza o usa los botones. Hacia arriba creas otra categoría.</p>
@@ -84,7 +85,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
               <button className="suave" onClick={() => elegir()}>{hechas.length ? "Continuar" : "Saltar"}</button>
             </>;
           }} />
-          : conCategorias.length > 0 && <Cartas key="act" items={conCategorias} cancelar={() => confirm("¿Seguro que quieres cancelar la importación?") && cerrar()}
+          : conCategorias.length > 0 && <Cartas key="act" items={conCategorias} cancelar={async () => (await confirmar("¿Seguro que quieres cancelar la importación?")) && cerrar()}
             alTerminar={(r) => hacer(() => guardar(Object.fromEntries(r)), "Importado")}
             render={(a, elegir) => <><h3>{a.titulo}</h3><p>{a.materia}</p>
               <select value={elegida(a) ?? ""} onChange={(e) => setCats({ ...cats, [a.id]: num(e.target.value) })}><Cats cats={a.categorias} /></select>

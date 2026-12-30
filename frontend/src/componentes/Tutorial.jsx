@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api";
 
 const TUTORIALES = {
-  inicio: ["tu inicio", ["Aquí están tus materias. Toca una para entrar.", "Usa Pendientes y Calificar para ponerte al día.", "Con ▾ cambias de semestre y con + creas otro."]],
+  inicio: ["tu inicio", ["Aquí están tus materias. Toca una para entrar.", "Usa Pendientes y Calificar para ponerte al día.", "Con la flecha cambias de semestre y con + creas otro."]],
   materia: ["las materias", ["Añade actividades y categorías con los botones de arriba.", "Ponte una meta y te diremos cuánto necesitas.", "Calcular promedio te muestra cómo vas."]],
   actividad: ["las actividades", ["Pon tu calificación o lo que crees que sacarás.", "No olvides tocar “Aceptar cambios”."]],
   calendario: ["el calendario", ["Aquí ves tus actividades por fecha.", "Toca un día para ver lo que hay."]],

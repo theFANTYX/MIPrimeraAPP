@@ -26,8 +26,12 @@ export function Interruptores({ user, guardar }) {
   const f = { activas: [], letras: "", ...user.funciones };
   return (
     <section>
-      {LISTA.map(([k, n, d]) => <label key={k}><input type="checkbox" checked={f.activas.includes(k)}
+      {[["Actividades", ["extra", "estados", "pesos", "recuperacion", "final", "puntos"]], ["Categorías", ["subcategorias", "seleccion", "tiempo", "opcionales", "dinamicos"]],
+        ["Promedio final", ["tope", "limites", "letras", "mejora", "automin"]], ["Requisitos", ["requisitos", "asistencia"]]].map(([grupo, claves]) =>
+        <details key={grupo}><summary>{grupo} ({claves.filter((x) => f.activas.includes(x)).length} activas)</summary>
+      {LISTA.filter(([k]) => claves.includes(k)).map(([k, n, d]) => <label key={k}><input type="checkbox" checked={f.activas.includes(k)}
         onChange={(e) => guardar({ ...f, activas: e.target.checked ? [...f.activas, k] : f.activas.filter((x) => x !== k) })} /> {n}<br /><small>{d}</small></label>)}
+        </details>)}
       {f.activas.includes("letras") && <label>Equivalencias (mínimo en % = nombre)
         <input defaultValue={f.letras || "90=A,80=B,70=C,60=D,0=F"} maxLength="300" onBlur={(e) => e.target.value !== f.letras && guardar({ ...f, letras: e.target.value })} /></label>}
     </section>
