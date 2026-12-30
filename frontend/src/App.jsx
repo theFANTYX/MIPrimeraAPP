@@ -27,8 +27,10 @@ export default function App() {
   const [semestres, setSemestres] = useState([]);
   const [elegido, setElegido] = useState(null);
   const cargar = async () => {
-    setSemestres(await api("/semestres")); // primero: acomoda materias antiguas
-    setMaterias(await api("/materias"));
+    const s = await api("/semestres"); // primero: acomoda materias antiguas
+    const m = await api("/materias");
+    setSemestres(s);
+    setMaterias(m);
     setCambios(await api("/cambios"));
   };
   // semestre que se está viendo (por defecto, el más nuevo)
@@ -89,7 +91,7 @@ export default function App() {
           <input name="nombre" placeholder="Nombre del semestre" required autoFocus />
         </Form>}
         {importando ? <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />
-          : pantalla === "ajustes" ? <Ajustes user={user} setUser={setUser} hacer={hacer} volver={cerrar} salir={salir} />
+          : pantalla === "ajustes" ? <Ajustes semestres={semestres} materias={materias} alBorrar={() => { setElegido(null); setAbierta(null); }} user={user} setUser={setUser} hacer={hacer} volver={cerrar} salir={salir} />
           : pantalla === "pendientes" ? <Pendientes materias={delSemestre} hacer={hacer} volver={cerrar} />
           : pantalla === "calificar" ? <Llenar materias={delSemestre} campo="calificacion" hacer={hacer} volver={cerrar} />
           : pantalla === "cambios" ? <Cambios lista={porRevisar} hacer={hacer} volver={cerrar} />
@@ -99,7 +101,13 @@ export default function App() {
         {pestana === "calendario" ? <Calendario todas={materias} semestres={semestres} semestre={actual?.id} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} />
           : verPromedios ? <Promedios nombre={actual?.nombre} materias={delSemestre} hacer={hacer} volver={() => setVerPromedios(false)} />
           : creando ? <NuevaMateria semestre={actual?.id} hacer={hacer} api={api} volver={() => setCreando(false)} />
-          : materia ? <Materia key={materia.id} inicial={tarea} m={materia} hacer={hacer} semestres={semestres} volver={() => setAbierta(null)} /> : <>
+          : materia ? <Materia key={materia.id} inicial={tarea} m={materia} hacer={hacer} semestres={semestres} volver={() => setAbierta(null)} />
+          : actual && !delSemestre.length ? <div className="vacio">
+              <button className="grande" onClick={() => setCreando(true)}>+ Crear materia</button>
+              {user.classroom_activo && (user.classroom
+                ? <button className="suave" onClick={() => setImportando(true)}>Importar materias de Classroom</button>
+                : <a href="/api/google/conectar">Conectar Google para importar de Classroom</a>)}
+            </div> : <>
             <div className="inicio">
               <div className="acciones">
                 {porRevisar.length > 0 && <button className="suave" onClick={() => setPantalla("cambios")}>Revisar cambios ({porRevisar.length})</button>}

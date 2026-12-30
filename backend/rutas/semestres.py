@@ -2,6 +2,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
 from esquemas import SemestreIn
+from rutas.auth import Clave, hasher
+from servicios.cuenta import borrar_semestre
 from modelos.academico import Materia, Semestre
 from modelos.usuario import User
 from nucleo.db import get_db
@@ -34,4 +36,12 @@ def borrar(id: int, u: User = Depends(usuario_actual), db=Depends(get_db)):
         raise HTTPException(409, "Primero mueve o borra sus materias")
     db.delete(s)
     db.commit()
+    return {"ok": True}
+
+@router.post("/{id}/borrar")
+def borrar_con_materias(id: int, d: Clave, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    s = mi_semestre(db, u, id)
+    if not hasher.verify(d.password, u.password_hash):
+        raise HTTPException(403, "Contraseña incorrecta")
+    borrar_semestre(db, u, s)
     return {"ok": True}

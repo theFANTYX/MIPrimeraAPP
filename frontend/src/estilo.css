@@ -156,3 +156,10 @@ main:has(.rejilla) { max-width: 1200px }
 /* Enlaces más claros en modo oscuro para que se lean */
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) a:not(.boton) { color: #93c5ff } }
 :root[data-tema="oscuro"] a:not(.boton) { color: #93c5ff }
+/* Semestre vacío */
+.vacio { min-height: 55vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center }
+.vacio button { width: 100%; max-width: 360px; padding: 18px; font-size: 1.15rem }
+.vacio button.grande { background: #f5b800; border-color: #f5b800; color: #1b2430; font-size: 1.6rem; font-weight: 700; padding: 30px }
+.pista { color: var(--texto); opacity: .65; font-size: .9rem }
+.semestre-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--borde); padding: 8px 0 }
+.semestre-fila > button, .semestre-fila > details { margin-left: auto }

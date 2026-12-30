@@ -12,7 +12,7 @@ export default function MenuMateria({ m, semestres, hacer, despues }) {
         <span>Color</span>
         <span className="colores">{COLORES.map((c) => <button key={c} aria-label={`Color ${c}`} style={{ background: c }} onClick={(e) => { e.currentTarget.closest("details").open = false; editar({ color: c }); }} />)}</span>
         {!m.classroom_id && <button className="suave" onClick={() => { const n = prompt("Nuevo nombre", m.nombre); if (n?.trim()) editar({ nombre: n }); }}>Cambiar nombre</button>}
-        <label>Semestre <select value={m.semestre_id ?? ""} onChange={(e) => editar({ semestre_id: Number(e.target.value) })}>{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
+        <label>Semestre <select value={m.semestre_id ?? ""} onChange={(e) => { const s = semestres.find((x) => x.id === Number(e.target.value)); if (confirm(`¿Seguro que quieres mover ${m.nombre} a ${s.nombre}?`)) editar({ semestre_id: s.id }); }}>{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
         <label>Cálculo <select value={m.modo} onChange={(e) => editar({ modo: e.target.value })}><option value="puntos">por puntos</option><option value="igual">todas valen igual</option></select></label>
         <button className="suave" onClick={() => confirm(`¿Borrar ${m.nombre}?`) && hacer(async () => { await api(`/materias/${m.id}`, null, "DELETE"); despues?.(); })}>Borrar materia</button>
       </div>

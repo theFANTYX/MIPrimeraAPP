@@ -29,13 +29,13 @@ export default function NuevaMateria({ semestre, hacer, api, volver }) {
         {paso === 0 && <><h2>¿Cómo se llama la materia?</h2><input autoFocus value={d.nombre} onChange={(e) => setD({ ...d, nombre: e.target.value })} /></>}
         {paso === 1 && <><h2>Elige un color</h2><div className="colores">{COLORES.map((c) => <button key={c} aria-label={`Color ${c}`} aria-pressed={d.color === c} className={d.color === c ? "elegido" : ""} style={{ background: c }} onClick={() => setD({ ...d, color: c })} />)}</div></>}
         {paso === 2 && <><h2>Categorías</h2>
-          {d.cats.map((c, i) => <p key={i}>{c.nombre}: {c.porcentaje}% <button className="suave" onClick={() => setD({ ...d, cats: d.cats.filter((_, j) => j !== i) })}>Quitar</button></p>)}
+          {d.cats.map((c, i) => <p key={i}>{c.nombre}{c.porcentaje > 0 && `: ${c.porcentaje}%`} <button className="suave" onClick={() => setD({ ...d, cats: d.cats.filter((_, j) => j !== i) })}>Quitar</button></p>)}
           <form onSubmit={agregar}>
             <input placeholder="Exámenes, tareas…" value={cat.nombre} onChange={(e) => setCat({ ...cat, nombre: e.target.value })} />
-            <input type="number" min="0" max={100 - suma} placeholder="%" value={cat.porcentaje} onChange={(e) => setCat({ ...cat, porcentaje: e.target.value })} required />
+            <input type="number" min="0" max={100 - suma} placeholder="%" value={cat.porcentaje} onChange={(e) => setCat({ ...cat, porcentaje: e.target.value })} />
             <button>Añadir</button>
           </form><p>Te queda {100 - suma}%.</p></>}
-        {paso === 3 && <><h2>¿Qué promedio quieres sacar?</h2><input type="number" min="0" max="10" step="0.1" value={d.meta} onChange={(e) => setD({ ...d, meta: e.target.value })} /></>}
+        {paso === 3 && <><h2>Ponte una primera meta de promedio</h2><p className="pista">Puedes cambiar la meta en cualquier momento.</p><input type="number" min="0" max="10" step="0.1" value={d.meta} onChange={(e) => setD({ ...d, meta: e.target.value })} /></>}
         <p>
           {paso < 3 ? <button disabled={!d.nombre.trim()} onClick={() => setPaso(paso + 1)}>{paso ? "Siguiente u omitir" : "Siguiente"}</button>
             : <button onClick={crear}>Crear materia</button>}

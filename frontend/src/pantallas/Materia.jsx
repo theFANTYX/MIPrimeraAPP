@@ -18,7 +18,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const [meta, setMeta] = useState(m.meta ?? "");
   const [ver, setVer] = useState(null); // "promedio" o el id de una categoría
   const [panel, setPanel] = useState(null); // "nueva", "categoria" o "meta"
-  const boton = (k, texto) => <button className={panel === k ? "" : "suave"} aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)}>{texto}</button>;
+  const boton = (k, texto) => <button className="suave" onClick={() => setPanel(k)}>{texto}</button>;
   const [llenar, setLlenar] = useState(null); // pantalla para esperadas o calificaciones
   const [pend, setPend] = useState(false);
   const p = m.promedios;
@@ -53,6 +53,38 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
     </article>
   );
 
+  if (panel) {
+    const listo = async (accion) => { const ok = await accion; if (ok) setPanel(null); return ok; };
+    return (
+      <article className="pantalla">
+        <button className="suave" onClick={() => setPanel(null)}>‹ {m.nombre}</button>
+        <section>
+          {panel === "nueva" && <>
+            <h3>Nueva actividad</h3>
+            <Form boton="Agregar actividad" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null })))}>
+              <label>Nombre <input name="titulo" required autoFocus /></label>
+              <label>Puntos <input name="max" type="number" min="0" step="any" defaultValue="100" required /></label>
+              <label>Fecha <input name="fecha" type="date" /></label>
+              <label>Categoría <select name="cat"><Cats cats={m.categorias} /></select></label>
+            </Form>
+          </>}
+          {panel === "categoria" && <>
+            <h3>Nueva categoría</h3>
+            <Form boton="Agregar categoría" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) })))}>
+              <label>Nombre <input name="nombre" required autoFocus /></label>
+              <label>Porcentaje <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="% (opcional)" /></label>
+            </Form>
+          </>}
+          {panel === "meta" && <>
+            <h3>{m.meta == null ? "Ponte una primera meta de promedio" : "Tu meta de promedio"}</h3>
+            <p className="pista">Puedes cambiar la meta en cualquier momento.</p>
+            <input type="number" min="0" max="10" step="0.1" value={meta} aria-label="Meta" onChange={(e) => setMeta(e.target.value)} />
+            <button onClick={() => listo(editarMateria({ meta: num(String(meta)) }))}>Guardar meta</button>
+          </>}
+        </section>
+      </article>
+    );
+  }
   if (pend) return <Pendientes materias={[m]} hacer={hacer} volver={() => setPend(false)} />;
   if (llenar) return <Llenar materias={[m]} hacer={hacer} {...llenar} volver={() => setLlenar(null)} />;
 
@@ -94,20 +126,6 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
           <button onClick={() => setVer("promedio")}>Calcular promedio</button>
         </div>
       </div>
-      {panel === "nueva" && <div className="panel">
-      <Form boton="Agregar actividad" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null }))}>
-        <input name="titulo" placeholder="Nueva actividad" required /> <input name="max" type="number" min="0" step="any" defaultValue="100" required aria-label="Puntos" /> <input name="fecha" type="date" /> <select name="cat"><Cats cats={m.categorias} /></select>
-      </Form>
-      </div>}
-      {panel === "categoria" && <div className="panel">
-        <Form boton="Agregar categoría" onSend={(d) => hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) }))}>
-          <input name="nombre" placeholder="Categoría" required /> <input name="porcentaje" type="number" min="0" max="100" step="any" placeholder="% (opcional)" />
-        </Form>
-      </div>}
-      {panel === "meta" && <div className="panel">
-        <label>Quiero sacar <input type="number" min="0" max="10" step="0.1" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
-        <button onClick={() => { editarMateria({ meta: num(String(meta)) }); setPanel(null); }}>Guardar meta</button>
-      </div>}
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
         if (c.id === null && !tareas.length) return null;
