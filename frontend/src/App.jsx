@@ -51,7 +51,7 @@ export default function App() {
     try { const texto = await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(typeof texto === "string" ? texto : listo); return true; }
     catch (e) { setMsg(e.message); return false; }
   };
-  if (!user) return <Acceso msg={msg} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
+  if (!user) return <Acceso msg={msg} limpiar={() => setMsg("")} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
   const salir = () => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
   return (
     <main className={msg === "Cargando…" ? "ocupado" : ""}>

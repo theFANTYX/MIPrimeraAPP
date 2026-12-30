@@ -145,3 +145,9 @@ main:has(.rejilla) { max-width: 1200px }
 .opciones { display: grid; gap: 6px }
 .pantalla label { display: block; margin: 8px 0 }
 .peligro, .pantalla button.peligro { background: #c0392b; border-color: #c0392b }
+/* Pestañas del acceso */
+.pestanas { display: flex; border-bottom: 2px solid var(--borde) }
+.pestanas button { flex: 1; margin: 0 0 -2px; background: none; color: var(--texto); border: 0; border-bottom: 3px solid transparent; border-radius: 0 }
+.pestanas button[aria-pressed="true"] { border-bottom-color: var(--acento); color: var(--acento); font-weight: 700 }
+.acceso .ver { display: flex; align-items: center; gap: 6px; font-size: .9rem }
+.acceso .ver input { padding: 0 }

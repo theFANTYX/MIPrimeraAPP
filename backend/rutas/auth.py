@@ -1,4 +1,5 @@
 """Registro, inicio y cierre de sesión."""
+import time
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pwdlib import PasswordHash
 from pydantic import BaseModel, Field
@@ -13,6 +14,8 @@ from servicios.sesion import usuario_actual
 router = APIRouter(prefix="/api/auth")
 
 hasher = PasswordHash.recommended()
+
+fallos = {}  # correo -> horas de los intentos fallidos (se borra al reiniciar)
 
 class Datos(BaseModel):
     email: str = Field(pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$")
@@ -41,9 +44,17 @@ def registro(d: Datos, request: Request, db=Depends(get_db)):
 
 @router.post("/login")
 def login(d: Datos, request: Request, db=Depends(get_db)):
-    u = db.scalar(select(User).where(User.email == d.email.strip().lower()))
-    if not u or not hasher.verify(d.password, u.password_hash):
-        raise HTTPException(401, "Correo o contraseña incorrectos")
+    correo = d.email.strip().lower()
+    recientes = [h for h in fallos.get(correo, []) if time.time() - h < 300]
+    if len(recientes) >= 5:
+        raise HTTPException(429, "Demasiados intentos. Espera 5 minutos.")
+    u = db.scalar(select(User).where(User.email == correo))
+    if not u:
+        raise HTTPException(404, "No encontramos una cuenta con ese correo. ¿Eres nuevo por aquí?")
+    if not hasher.verify(d.password, u.password_hash):
+        fallos[correo] = recientes + [time.time()]
+        raise HTTPException(401, "Contraseña incorrecta. Intenta de nuevo.")
+    fallos.pop(correo, None)
     request.session["uid"] = u.id
     return info(u)
 
