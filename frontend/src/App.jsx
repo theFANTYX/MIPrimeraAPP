@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import { color, pendiente } from "./util";
+import { color, corta, pendiente, ponerEscala, urgencia } from "./util";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
 import Acceso from "./pantallas/Acceso";
@@ -19,6 +19,8 @@ import Materia from "./pantallas/Materia";
 // Pantalla principal: sesión y lista de materias
 export default function App() {
   const [user, setUser] = useState(null);
+  const [revisando, setRevisando] = useState(true); // ¿ya hay sesión?
+  ponerEscala(user?.escala);
   const [materias, setMaterias] = useState([]);
   const [importando, setImportando] = useState(false);
   const [msg, setMsg] = useState("");
@@ -47,13 +49,14 @@ export default function App() {
   const porRevisar = cambios.filter((c) => c.semestre_id === actual?.id);
   const materia = delSemestre.find((m) => m.id === abierta);
   const entrar = async (u) => { setUser(u); await cargar(); };
-  useEffect(() => { api("/auth/yo").then(entrar).catch(() => {}); }, []);
+  useEffect(() => { api("/auth/yo").then(entrar).catch(() => {}).finally(() => setRevisando(false)); }, []);
   // Ejecuta una acción, muestra mensajes y vuelve a leer las materias
   const hacer = async (fn, listo = "") => {
     setMsg("Cargando…");
     try { const texto = await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(typeof texto === "string" ? texto : listo); return true; }
     catch (e) { setMsg(e.message); return false; }
   };
+  if (revisando) return <Cargando />;
   if (!user) return <Acceso msg={msg} limpiar={() => setMsg("")} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
   const salir = () => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
   return (
@@ -123,7 +126,7 @@ export default function App() {
               <button onClick={() => abrir(m.id)}><span className="banner" style={{ background: color(m) }}>{m.nombre}</span></button>
               <div className="cuerpo">
                 <ul>
-                  {m.tareas.filter(pendiente).map((t) => <li key={t.id}><button onClick={() => abrir(m.id, t.id)}>{t.titulo}</button></li>)}
+                  {m.tareas.filter(pendiente).map((t) => <li key={t.id}><button onClick={() => abrir(m.id, t.id)}>{t.titulo}</button>{t.fecha && <small className={urgencia(t.fecha)}>{corta(t.fecha)}</small>}</li>)}
                   {!m.tareas.some(pendiente) && <li><small>Sin pendientes</small></li>}
                 </ul>
                 <strong>{diez(m.promedios.real) ?? <small>Sin calificar</small>}</strong>

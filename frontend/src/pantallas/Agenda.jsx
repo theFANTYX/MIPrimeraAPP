@@ -20,7 +20,7 @@ export default function Pendientes({ materias, hacer, volver }) {
       <button className="suave" onClick={volver}>‹ Volver</button>
       <h3>Pendientes</h3>
       <Cartas items={pendientes(materias)} cancelar={volver} alTerminar={fin}
-        render={(t) => <><h3>{t.titulo}</h3><p>{t.materia}</p><p>{corta(t.fecha)}</p>{t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir en Classroom</a>}</>}
+        render={(t) => <><h3>{t.titulo}</h3><p>{t.materia}</p><p>{corta(t.fecha)}</p>{t.enlace && <a className="boton" href={t.enlace} target="_blank" rel="noreferrer">Ver en Classroom</a>}</>}
         acciones={{
           izq: { texto: "Sigue pendiente" },
           arriba: { texto: "Ignorar pendiente", hacer: marcar({ ignorada: true }) },

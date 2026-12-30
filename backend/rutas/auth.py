@@ -1,5 +1,6 @@
 """Registro, inicio y cierre de sesión."""
 import time
+from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pwdlib import PasswordHash
 from pydantic import BaseModel, Field
@@ -22,14 +23,15 @@ class Datos(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     nombre: str = Field("", max_length=40)
 
-class Nombre(BaseModel):
-    nombre: str = Field(min_length=1, max_length=40)
+class Perfil(BaseModel):
+    nombre: str | None = Field(None, min_length=1, max_length=40)
+    escala: Literal[10, 100] | None = None
 
 class Clave(BaseModel):
     password: str = Field(max_length=128)
 
 def info(u: User):
-    return {"email": u.email, "nombre": u.nombre, "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
+    return {"email": u.email, "nombre": u.nombre, "escala": u.escala or 10, "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
 
 @router.post("/registro")
 def registro(d: Datos, request: Request, db=Depends(get_db)):
@@ -68,8 +70,11 @@ def yo(u: User = Depends(usuario_actual)):
     return info(u)
 
 @router.put("/yo")
-def cambiar_nombre(d: Nombre, u: User = Depends(usuario_actual), db=Depends(get_db)):
-    u.nombre = d.nombre.strip() or None
+def cambiar_perfil(d: Perfil, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    if d.nombre:
+        u.nombre = d.nombre.strip() or None
+    if d.escala:
+        u.escala = d.escala
     db.commit()
     return info(u)
 

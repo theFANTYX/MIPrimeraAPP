@@ -8,6 +8,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
     nombre: Mapped[str | None]  # como quiere que le digan (se puede repetir)
+    escala: Mapped[int | None]  # promedios sobre 10 o 100
     google_token: Mapped[str | None]  # cifrado
 
 class CalendarioApp(Base):

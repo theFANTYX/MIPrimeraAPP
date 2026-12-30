@@ -12,7 +12,7 @@ class Base(DeclarativeBase):
 
 def actualizar_tablas():
     """create_all no agrega columnas a tablas que ya existen: se agregan aquí."""
-    nuevas = {"users": {"nombre": "VARCHAR"},
+    nuevas = {"users": {"nombre": "VARCHAR", "escala": "INTEGER"},
               "materias": {"semestre_id": "INTEGER", "color": "VARCHAR", "meta": "FLOAT"},
               "tareas": {"entregada": "BOOLEAN", "tarde": "BOOLEAN", "enlace": "VARCHAR",
                          "ignorada": "BOOLEAN"}}

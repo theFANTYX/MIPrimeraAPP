@@ -1,5 +1,6 @@
 // Pantalla para llenar, una por una, calificaciones esperadas o reales
 import { useState } from "react";
+import Barra from "./Barra";
 import { api } from "../api";
 
 const sinNota = (materias) => materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
@@ -43,12 +44,7 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
         <h3>{esperada ? "¿Cuánto esperas sacar?" : "¿Cuánto sacaste?"}</h3>
         {t ? <>
           <p><b>{t.titulo}</b><br />{t.materia}</p>
-          <strong>{v} / {max}</strong>
-          <div className="rango">
-            <button className="suave" onClick={() => setValor(0)}>0</button>
-            <input type="range" min="0" max={max} step={max <= 10 ? 0.1 : 1} value={v} aria-label="Calificación" onChange={(e) => setValor(Number(e.target.value))} />
-            <button className="suave" onClick={() => setValor(max)}>{max}</button>
-          </div>
+          <Barra key={t.id} value={max} max={max} step={max <= 10 ? 0.1 : 1} label={`de ${max}`} onChange={setValor} />
           {sig && <p><small>Sigue: {sig.titulo} ({sig.materia})</small></p>}
           <button className="suave" onClick={avanzar}>Omitir</button>
           <button onClick={guardar}>{sig ? "Siguiente" : "Guardar y terminar"}</button>

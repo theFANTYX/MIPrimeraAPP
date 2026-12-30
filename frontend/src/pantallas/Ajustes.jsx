@@ -5,6 +5,9 @@ import { api } from "../api";
 import { tema, temaGuardado } from "../util";
 
 export default function Ajustes({ user, setUser, hacer, volver, salir, semestres, materias, alBorrar }) {
+  const [pestana, setPestana] = useState("ajustes");
+  const ignoradas = materias.flatMap((m) => m.tareas.filter((x) => x.ignorada).map((x) => ({ ...x, materia: m.nombre })));
+  const perfil = (d, listo) => hacer(async () => setUser(await api("/auth/yo", d, "PUT")), listo);
   const [t, setT] = useState(temaGuardado);
   const borrar = (d) => confirm("¿Borrar tu cuenta y todos tus datos? No se puede deshacer.")
     && hacer(async () => { await api("/auth/borrar", d); await salir(); }, "Cuenta borrada");
@@ -13,6 +16,19 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
   return (
     <article className="pantalla">
       <button className="suave" onClick={volver}>‹ Volver</button>
+      <div className="pestanas">{[["ajustes", "Ajustes"], ["ignorados", `Pendientes ignorados (${ignoradas.length})`]].map(([k, n]) =>
+        <button key={k} aria-pressed={pestana === k} onClick={() => setPestana(k)}>{n}</button>)}</div>
+      {pestana === "ignorados" ? <section>
+        {!ignoradas.length && <p>No has ignorado ningún pendiente.</p>}
+        {ignoradas.map((x) => <div key={x.id} className="semestre-fila">
+          <span><b>{x.titulo}</b><br /><small>{x.materia}</small></span>
+          <button className="suave" onClick={() => hacer(() => api(`/tareas/${x.id}`, { ignorada: false }, "PATCH"), "Recuperado")}>Recuperar</button>
+        </div>)}
+      </section> : <>
+      <section>
+        <h3>Promedios</h3>
+        <div className="fila">{[10, 100].map((n) => <button key={n} className={(user.escala ?? 10) === n ? "" : "suave"} onClick={() => perfil({ escala: n }, "Guardado")}>Sobre {n}</button>)}</div>
+      </section>
       <section>
         <h3>Tema</h3>
         <div className="fila">{[["", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]].map(([k, n]) =>
@@ -20,7 +36,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
       </section>
       <section>
         <h3>Nombre de usuario</h3>
-        <form onSubmit={(e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)); hacer(async () => setUser(await api("/auth/yo", d, "PUT")), "Nombre guardado"); }}>
+        <form onSubmit={(e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)); perfil(d, "Nombre guardado"); }}>
           <input name="nombre" defaultValue={user.nombre ?? ""} maxLength="40" required aria-label="Nombre de usuario" /> <button>Guardar</button>
         </form>
       </section>
@@ -44,6 +60,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
           <input name="password" type="password" placeholder="Tu contraseña" autoComplete="current-password" required />
         </Form>
       </section>
+      </>}
     </article>
   );
 }

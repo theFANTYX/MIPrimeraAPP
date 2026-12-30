@@ -1,7 +1,8 @@
 // Crear materia paso a paso: solo el nombre es obligatorio
 import { useState } from "react";
 import { COLORES } from "../componentes/MenuMateria";
-import { num } from "../util";
+import Barra from "../componentes/Barra";
+import { escala } from "../util";
 
 export default function NuevaMateria({ semestre, hacer, api, volver }) {
   const [paso, setPaso] = useState(0);
@@ -10,7 +11,7 @@ export default function NuevaMateria({ semestre, hacer, api, volver }) {
   const suma = d.cats.reduce((a, c) => a + c.porcentaje, 0);
   const crear = () => hacer(async () => {
     const m = await api("/materias", { nombre: d.nombre, semestre_id: semestre });
-    await api(`/materias/${m.id}`, { nombre: d.nombre, color: d.color, meta: num(d.meta) }, "PUT");
+    await api(`/materias/${m.id}`, { nombre: d.nombre, color: d.color, meta: d.meta === "" ? null : d.meta * 10 / escala }, "PUT");
     for (const c of d.cats) await api(`/materias/${m.id}/categorias`, c);
     volver();
   }, "Materia creada");
@@ -32,10 +33,10 @@ export default function NuevaMateria({ semestre, hacer, api, volver }) {
           {d.cats.map((c, i) => <p key={i}>{c.nombre}{c.porcentaje > 0 && `: ${c.porcentaje}%`} <button className="suave" onClick={() => setD({ ...d, cats: d.cats.filter((_, j) => j !== i) })}>Quitar</button></p>)}
           <form onSubmit={agregar}>
             <input placeholder="Exámenes, tareas…" value={cat.nombre} onChange={(e) => setCat({ ...cat, nombre: e.target.value })} />
-            <input type="number" min="0" max={100 - suma} placeholder="%" value={cat.porcentaje} onChange={(e) => setCat({ ...cat, porcentaje: e.target.value })} />
+            <Barra key={d.cats.length} max={100 - suma} label="Porcentaje (opcional)" onChange={(x) => setCat((c) => ({ ...c, porcentaje: x ?? "" }))} />
             <button>Añadir</button>
           </form><p>Te queda {100 - suma}%.</p></>}
-        {paso === 3 && <><h2>Ponte una primera meta de promedio</h2><p className="pista">Puedes cambiar la meta en cualquier momento.</p><input type="number" min="0" max="10" step="0.1" value={d.meta} onChange={(e) => setD({ ...d, meta: e.target.value })} /></>}
+        {paso === 3 && <><h2>Ponte una primera meta de promedio</h2><p className="pista">Puedes cambiar la meta en cualquier momento.</p><Barra value={d.meta === "" ? null : d.meta} max={escala} step={escala === 10 ? 0.1 : 1} label={`Meta (de ${escala})`} onChange={(x) => setD((a) => ({ ...a, meta: x ?? "" }))} /></>}
         <p>
           {paso < 3 ? <button disabled={!d.nombre.trim()} onClick={() => setPaso(paso + 1)}>{paso ? "Siguiente u omitir" : "Siguiente"}</button>
             : <button onClick={crear}>Crear materia</button>}

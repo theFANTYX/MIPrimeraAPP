@@ -163,3 +163,26 @@ main:has(.rejilla) { max-width: 1200px }
 .pista { color: var(--texto); opacity: .65; font-size: .9rem }
 .semestre-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--borde); padding: 8px 0 }
 .semestre-fila > button, .semestre-fila > details { margin-left: auto }
+/* Interruptores */
+input[type=checkbox] { appearance: none; width: 44px; height: 24px; margin: 0 6px 0 0; padding: 0; border: 0; border-radius: 12px; background: #8a94a3; vertical-align: middle; position: relative; cursor: pointer; flex: none }
+input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s }
+input[type=checkbox]:checked { background: var(--acento) }
+input[type=checkbox]:checked::after { left: 23px }
+/* Barras de número */
+.barra-num { margin: 8px 0; text-align: center }
+.barra-num > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.barra-num input[type=number] { width: 110px; font-size: 1.6rem; font-weight: 700; text-align: center }
+.barra-num .rango { margin: 6px 0 }
+/* Detalle de actividad */
+.ficha { text-align: center; padding: 20px }
+.ficha h2 { font-size: 2rem; overflow-wrap: anywhere }
+.ficha strong { font-size: 4rem }
+.ficha strong small { font-size: 1.5rem }
+.ver-classroom { display: block; text-align: center; margin-top: 10px }
+.detalle { padding: 0; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) }
+.detalle .panel { margin: 0 }
+.detalle .ancho { grid-column: 1 / -1 }
+.necesito { font-weight: 600; text-align: center }
+.cuerpo li small { display: block; opacity: .75 }
+.cuerpo li small.vencida { color: #e5484d; opacity: 1; font-weight: 600 }
+.cuerpo li small.pronto { color: #c98a00; opacity: 1; font-weight: 600 }

@@ -15,7 +15,7 @@ export default function Promedios({ nombre, materias, hacer, volver }) {
     <Resultado titulo={`Promedio general de ${nombre}`} real={media("real")} esperado={media("esperado")} maximo={media("maximo")} volver={volver}>
       {orden.length > 1 && <p><b>{orden[0].nombre}</b> es la que más baja tu promedio.</p>}
       <Botones materias={materias} abrir={setLlenar} />
-      <Barras titulo="Tus materias, de la más baja a la más alta" filas={orden.map((m) => ({ id: m.id, nombre: m.nombre, nota: diez(m.promedios.real), texto: diez(m.promedios.real), ancho: m.promedios.real }))} />
+      <Barras titulo="Tus materias, de la más baja a la más alta" filas={orden.map((m) => ({ id: m.id, nombre: m.nombre, nota: m.promedios.real / 10, texto: diez(m.promedios.real), ancho: m.promedios.real }))} />
     </Resultado>
   );
 }

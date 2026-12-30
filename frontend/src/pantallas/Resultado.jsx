@@ -1,7 +1,8 @@
 // Pantalla de promedios (escala de 10), para el semestre o para una materia
 import { useEffect, useState } from "react";
+import { escala } from "../util";
 
-export const diez = (n) => (n === null || n === undefined ? null : Math.round(n) / 10);
+export const diez = (n) => (n === null || n === undefined ? null : Math.round(n * escala / 10) / 10);
 const tono = (n) => (n === null ? "#64748b" : n < 6 ? "#c0392b" : n < 8 ? "#b7860b" : "#23864d");
 
 // El número sube desde cero
@@ -33,12 +34,12 @@ export default function Resultado({ titulo, real, esperado, maximo, meta, volver
     <article>
       <button className="suave" onClick={volver}>‹ Volver</button>
       <h2>{titulo}</h2>
-      <Fiesta n={real} />
+      <Fiesta n={real === null ? null : real * 10 / escala} />
       {logrado && <p className="logro">🎉 ¡Lograste tu meta de {meta}!</p>}
       {meta != null && !logrado && <p>Tu meta es {meta}{real !== null && `; te faltan ${(meta - real).toFixed(1)}`}.</p>}
       <div className="marcadores">
-        {[["Promedio real", real, "lo que llevas en lo calificado"], ["Esperado", esperado, "calificado más lo que esperas"], ["Máximo", maximo, "si sacas 10 en lo que falta"]].map(([n, v, d]) =>
-          <div key={n} style={{ background: tono(v) }}><span>{n}</span><strong><Numero valor={v} /></strong><small>{d}</small></div>)}
+        {[["Promedio real", real, "lo que llevas en lo calificado"], ["Esperado", esperado, "calificado más lo que esperas"], ["Máximo", maximo, "si sacas todo en lo que falta"]].map(([n, v, d]) =>
+          <div key={n} style={{ background: tono(v === null ? null : v * 10 / escala) }}><span>{n}</span><strong><Numero valor={v} /></strong><small>{d}</small></div>)}
       </div>
       {children}
     </article>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Cartas from "../componentes/Cartas";
 import Cats from "../componentes/OpcionesCategoria";
+import Barra from "../componentes/Barra";
 import Form from "../componentes/Form";
 import { api } from "../api";
 import { num } from "../util";
@@ -60,7 +61,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
               });
               if (ok) elegir();
             }}>
-              <input name="nombre" placeholder="Nueva categoría" required /> <input name="porcentaje" type="number" min="0" max="100" placeholder="% (opcional)" />
+              <input name="nombre" placeholder="Nueva categoría" required /> <Barra name="porcentaje" label="Porcentaje (opcional)" />
             </Form>
             <button className="suave" onClick={() => elegir()}>Saltar</button>
           </>} />
