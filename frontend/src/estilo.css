@@ -248,3 +248,58 @@ main .aviso:empty { display: none }
 @media (max-width: 600px) { .barra .marca { font-size: 0; gap: 0 } }
 .banner { filter: saturate(.7) }
 @media (max-width: 600px) { .tarjeta .banner { min-height: 100px } .cuerpo { min-height: 0 } }
+/* Tarjetas: cada lado tiene su color */
+.mazo progress { display: block; width: 100%; max-width: 360px; height: 6px; margin: 6px auto 10px; accent-color: var(--acento) }
+.carta { position: relative; display: flex; flex-direction: column; justify-content: center; border-top-width: 1px; border-width: 2px; animation: entra .25s ease-out; transition: background-color .15s, border-color .15s }
+.carta h3 { font-size: 1.35rem; margin: 6px 0; overflow-wrap: anywhere }
+.carta.izq { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, var(--tarjeta)) }
+.carta.der { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 20%, var(--tarjeta)) }
+.carta.arriba { border-color: var(--amarillo); background: color-mix(in srgb, var(--amarillo) 24%, var(--tarjeta)) }
+.carta.sale { transition: transform .26s ease-in, opacity .26s ease-in; opacity: 0 }
+.carta.sale.izq { transform: translateX(-120%) rotate(-12deg) }
+.carta.sale.der { transform: translateX(120%) rotate(12deg) }
+.carta.sale.arriba { transform: translateY(-80%) }
+@keyframes entra { from { opacity: 0; transform: scale(.94) } }
+.sello { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 14px; border-radius: 999px; background: var(--texto); color: var(--fondo) }
+.elegido { font-size: .85rem; font-weight: 800; color: var(--acento) }
+.lados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 360px; margin: 0 auto 8px }
+button.lado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 0; padding: 8px 4px; border-radius: 16px; border: 2px solid; color: var(--texto); line-height: 1.2; font-size: .9rem }
+button.lado span { font-size: 1.4rem; line-height: 1 }
+button.lado.izq { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 16%, var(--tarjeta)) }
+button.lado.arriba { border-color: var(--amarillo); background: color-mix(in srgb, var(--amarillo) 22%, var(--tarjeta)) }
+button.lado.der { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 18%, var(--tarjeta)) }
+button.lado.activo { transform: scale(1.07); box-shadow: 0 0 0 3px var(--texto) }
+/* Teléfono: menos botones juntos y todo más compacto */
+@media (max-width: 600px) {
+  .acciones, .acciones .final, .inicio, .inicio .derecha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; width: 100% }
+  .inicio { grid-template-columns: 1fr }
+  .inicio .acciones, .inicio .derecha { margin: 0 }
+  .acciones .final { grid-column: 1 / -1; margin: 0 }
+  .acciones button, .inicio button { width: 100%; margin: 0; padding: 6px 8px; font-size: .9rem; line-height: 1.2 }
+  .cuerpo ul, main .rejilla ~ .pista, .pista:has(+ .rejilla) { display: none }
+  .cuerpo { padding: 8px 14px; justify-content: flex-end }
+  .tarjeta { padding-bottom: 0 }
+  .tarjeta .banner { min-height: 76px; font-size: 1.25rem }
+  .cuerpo > strong { font-size: 1.4rem }
+  .rejilla { gap: 10px }
+  main:has(.pantalla, .esperado, .marcadores) nav { display: none }
+  main:has(.pantalla, .esperado, .marcadores) { padding-bottom: 12px }
+  main:has(.pantalla, .esperado, .marcadores) .barra { display: none }
+  .carta { min-height: 180px; padding: 14px }
+  .pantalla h3 { margin: 6px 0 }
+  .mazo { margin: 4px 0 }
+  section, .panel, main form { padding: 10px; margin: 8px 0 }
+  .ficha { padding: 12px }
+  .ficha h2 { font-size: 1.4rem }
+  .ficha strong { font-size: 2.4rem }
+  .barra-num { margin: 4px 0 }
+  .esperado section { margin: 6px 0 }
+  .esperado section > strong { font-size: 1.8rem }
+}
+@media (max-width: 600px) {
+  article:has(> .marcadores) > h2 { margin: 6px 0 }
+  .marcadores { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+  .marcadores div { padding: 8px 4px; font-size: .8rem }
+  .marcadores strong { font-size: 2rem }
+  .marcadores small { display: none }
+}

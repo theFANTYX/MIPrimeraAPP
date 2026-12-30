@@ -7,6 +7,8 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
   const [mov, setMov] = useState([0, 0]);
   const inicio = useRef(null);
   const hechas = useRef([]);
+  const lados = useRef([]); // qué lado se eligió en cada carta
+  const [salida, setSalida] = useState(null); // lado hacia el que sale la carta
   const item = items[i];
   if (!item) return null;
 
@@ -20,8 +22,19 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
   const responder = (lado) => {
     const a = acciones?.[lado];
     if (!a || (a.puede && !a.puede(item))) return;
-    elegir(a.hacer?.(item)); // a.hacer devuelve la tarea por guardar
+    if (salida) return;
+    const valor = a.hacer?.(item); // a.hacer devuelve la tarea por guardar
+    lados.current[i] = lado;
+    setSalida(lado);
+    setTimeout(() => { setSalida(null); elegir(valor); }, 260);
   };
+  // lado que se está marcando al arrastrar (o el ya elegido, mientras sale la carta)
+  const marcado = salida ?? (mov[1] < -40 && -mov[1] > Math.abs(mov[0]) ? "arriba" : mov[0] > 40 ? "der" : mov[0] < -40 ? "izq" : null);
+  const boton = (lado, flecha) => (
+    <button key={lado} className={`lado ${lado}${marcado === lado ? " activo" : ""}`} onClick={() => responder(lado)}>
+      <span aria-hidden="true">{flecha}</span>{acciones[lado].texto}
+    </button>
+  );
   const soltar = () => {
     const [x, y] = mov;
     inicio.current = null;
@@ -33,8 +46,9 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
 
   return (
     <div className="mazo">
-      <p>{i + 1} de {items.length}</p>
-      <div key={i} className="carta" style={{ transform: `translate(${mov[0]}px, ${mov[1]}px) rotate(${mov[0] / 25}deg)` }}
+      <small>{i + 1} de {items.length}</small>
+      <progress value={i + 1} max={items.length} />
+      <div key={i} className={`carta${acciones && marcado ? ` ${marcado}` : ""}${salida ? " sale" : ""}`} style={salida ? undefined : { transform: `translate(${mov[0]}px, ${mov[1]}px) rotate(${mov[0] / 25}deg)` }}
         onPointerDown={(e) => {
           if (!acciones || e.target.closest("select,input,button,a")) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -42,13 +56,11 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
         }}
         onPointerMove={(e) => inicio.current && setMov([e.clientX - inicio.current[0], e.clientY - inicio.current[1]])}
         onPointerUp={soltar} onPointerCancel={() => { inicio.current = null; setMov([0, 0]); }}>
+        {acciones && marcado && <b className="sello">{acciones[marcado].texto}</b>}
         {render(item, elegir)}
+        {!marcado && lados.current[i] && acciones && <p className="elegido">Elegiste: {acciones[lados.current[i]].texto}</p>}
       </div>
-      {acciones && <div className="fila">
-        <button className="suave" onClick={() => responder("izq")}>← {acciones.izq.texto}</button>
-        <button className="suave" onClick={() => responder("arriba")}>↑ {acciones.arriba.texto}</button>
-        <button onClick={() => responder("der")}>{acciones.der.texto} →</button>
-      </div>}
+      {acciones && <div className="lados">{[boton("izq", "←"), boton("arriba", "↑"), boton("der", "→")]}</div>}
       {i > 0 && <button className="suave" onClick={() => setI(i - 1)}>‹ Anterior</button>}
       {!sinGuardar && <button className="suave" onClick={() => (respuestas().length ? alTerminar(respuestas()) : cancelar())}>Guardar y cerrar</button>}
     </div>

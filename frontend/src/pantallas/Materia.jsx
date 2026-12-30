@@ -92,6 +92,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         <Barras titulo="Las actividades que más te bajan" filas={bajan.map(({ x, pierde }) => ({ id: x.id, nombre: x.titulo, texto: `−${pierde.toFixed(1)}`, nota: x.calificacion / x.puntos_max * 10, ancho: pierde / bajan[0].pierde * 100 }))} />
         {necesito(m) && <p className="necesito">{necesito(m)}</p>}
         <Botones materias={[m]} abrir={setLlenar} />
+        <Desglose m={m} />
       </Resultado>
     );
   }
@@ -118,7 +119,6 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
       </div>
       {necesito(m) && <p className="necesito">{necesito(m)}</p>}
       <Tutorial id="materia" />
-      <Desglose m={m} />
       <p className="pista">Toca una actividad para calificarla o editarla. <Ayuda titulo="Categorías y promedio">
         <p>Las categorías son las partes de tu calificación (exámenes, tareas…) y su porcentaje es cuánto valen.</p><p>Una categoría sin calificaciones todavía no baja tu promedio.</p><p>Consejo: copia los porcentajes tal como los dio tu profesor.</p></Ayuda></p>
       {grupos.map((c) => {
