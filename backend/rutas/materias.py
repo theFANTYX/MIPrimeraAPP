@@ -5,7 +5,7 @@ from nucleo.db import get_db
 from servicios.sesion import usuario_actual
 from sqlalchemy import delete, select
 from esquemas import MateriaIn
-from modelos.academico import Categoria, Materia, Tarea
+from modelos.academico import Categoria, Materia, MateriaBorrada, Tarea
 from servicios.consultas import guardar, mi_semestre, mia
 from servicios.promedios import detalle
 
@@ -39,6 +39,8 @@ def borrar_materia(id: int, u: User = Depends(usuario_actual), db=Depends(get_db
     m = mia(db, u, id)
     db.execute(delete(Tarea).where(Tarea.materia_id == id))
     db.execute(delete(Categoria).where(Categoria.materia_id == id))
+    if m.classroom_id:
+        db.merge(MateriaBorrada(user_id=u.id, classroom_id=m.classroom_id, nombre=m.nombre, nunca=False))
     db.delete(m)
     db.commit()
     return {"ok": True}

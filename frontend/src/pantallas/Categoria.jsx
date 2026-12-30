@@ -8,7 +8,7 @@ export default function Categoria({ m, c, hacer, api, volver }) {
   const [pct, setPct] = useState(c.porcentaje);
   const partes = m.categorias.map((x) => (x.id === c.id ? { ...x, nombre, porcentaje: Number(pct) || 0 } : x));
   const resto = Math.max(0, 100 - partes.reduce((a, x) => a + x.porcentaje, 0));
-  const sueltas = m.tareas.filter((t) => t.categoria_id === null).length;
+  const sueltas = m.tareas.filter((t) => !partes.some((x) => x.id === t.categoria_id && x.porcentaje > 0)).length;
   const todas = [...partes, { id: 0, nombre: sueltas ? `Sin categoría (${sueltas} actividades)` : "Sin asignar", porcentaje: resto }];
   let ini = 0;
   const pastel = todas.map((x, i) => `${x.id ? TONOS[i % TONOS.length] : "#cbd5e1"} ${ini}% ${(ini += x.porcentaje)}%`).join(", ");

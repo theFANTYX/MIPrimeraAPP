@@ -8,7 +8,7 @@ import time
 from fastapi import HTTPException
 from sqlalchemy import select
 from esquemas import ElegirCategorias, ElegirMaterias
-from modelos.academico import Cambio, Categoria, Materia, Tarea
+from modelos.academico import Cambio, Categoria, Materia, MateriaBorrada, Tarea
 from servicios.consultas import fila, igual, lista, mi_semestre, mia, validar_categoria
 from servicios.google import datos
 
@@ -41,9 +41,11 @@ def categoria_auto(cats, a):
 def opciones(semestre_id: int, u: User = Depends(usuario_actual), db=Depends(get_db)):
     mias, ya = mis_materias(db, u), ligadas(db, u)
     libres = [m for m in mias if not m.classroom_id and m.semestre_id == semestre_id]
-    nuevos = [{"id": c["id_externo"], "nombre": c["nombre"],
+    borradas = {b.classroom_id: b for b in db.scalars(select(MateriaBorrada).where(MateriaBorrada.user_id == u.id))}
+    nuevos = [{"borrada": c["id_externo"] in borradas, "id": c["id_externo"], "nombre": c["nombre"],
                "sugerida": next((m.id for m in libres if igual(m.nombre, c["nombre"])), None)}
-              for c in traer(u, db, nuevo=True) if c["id_externo"] not in ya]
+              for c in traer(u, db, nuevo=True) if c["id_externo"] not in ya
+              and not (c["id_externo"] in borradas and borradas[c["id_externo"]].nunca)]
     return {"cursos_nuevos": nuevos, "materias_libres": [fila(m) for m in libres]}
 
 @router.post("/importar/materias")
@@ -51,6 +53,9 @@ def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=D
     mi_semestre(db, u, d.semestre_id)
     cursos = traer(u, db)
     ya = ligadas(db, u)
+    for cid in d.nunca:
+        if b := db.get(MateriaBorrada, (u.id, cid)):
+            b.nunca = True
     for c in cursos:
         cid = c["id_externo"]
         if cid in ya or cid not in d.elecciones:
@@ -62,6 +67,8 @@ def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=D
         else:
             m = Materia(user_id=u.id, semestre_id=d.semestre_id)
             db.add(m)
+        if b := db.get(MateriaBorrada, (u.id, cid)):
+            db.delete(b)  # se volvió a crear
         m.nombre, m.classroom_id = c["nombre"], cid  # el nombre lo manda Classroom
         db.flush()
         # Copia las categorías de Classroom que falten (sin pasar de 100%)

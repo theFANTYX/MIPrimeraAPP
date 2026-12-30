@@ -18,7 +18,7 @@ class MateriaIn(Base):
 
 class CategoriaIn(Base):
     nombre: str = Field(min_length=1)
-    porcentaje: float = Field(ge=0, le=100)
+    porcentaje: float = Field(0, ge=0, le=100)  # 0 = cuenta como "sin categoría"
 
 class TareaIn(Base):
     titulo: str = Field(min_length=1)
@@ -37,6 +37,7 @@ class TareaCambios(TareaIn):
 class ElegirMaterias(BaseModel):
     semestre_id: int  # donde se crean las materias nuevas
     elecciones: dict[str, int | None] = {}  # curso_id -> materia_id (null = crear nueva)
+    nunca: list[str] = []  # materias borradas que no se vuelven a mostrar
 
 class ElegirCategorias(BaseModel):
     categorias: dict[str, int | None] = {}  # id de actividad -> categoria_id

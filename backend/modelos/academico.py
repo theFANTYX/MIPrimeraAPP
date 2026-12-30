@@ -20,6 +20,14 @@ class Materia(Base):
     color: Mapped[str | None]
     meta: Mapped[float | None]
 
+class MateriaBorrada(Base):
+    """Materia de Classroom que borraste (solo el nombre, sin actividades)."""
+    __tablename__ = "materias_borradas"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    classroom_id: Mapped[str] = mapped_column(primary_key=True)
+    nombre: Mapped[str]
+    nunca: Mapped[bool] = mapped_column(default=False)
+
 class Categoria(Base):
     __tablename__ = "categorias"
     id: Mapped[int] = mapped_column(primary_key=True)

@@ -126,8 +126,9 @@ main:has(.rejilla) { max-width: 1200px }
 .cuerpo > strong { margin-left: auto; font-size: 1.8rem; text-align: right }
 .cuerpo > strong small { font-size: .9rem; font-weight: 400 }
 /* Cuánto esperas sacar */
-.esperado { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px }
-.esperado section { flex: 1 1 320px; max-width: 480px; margin: 12px auto; text-align: center; border-top: 8px solid var(--acento); border-radius: 16px }
+.esperado { display: flex; flex-direction: column; align-items: center }
+.esperado > .suave { align-self: flex-start }
+.esperado section { width: 100%; max-width: 480px; margin: 12px 0; text-align: center; border-top: 8px solid var(--acento); border-radius: 16px }
 .esperado section > strong { font-size: 2.4rem }
 .rango { display: flex; align-items: center; gap: 8px; margin: 12px 0 }
 .rango input { flex: 1; min-width: 0; padding: 0 }

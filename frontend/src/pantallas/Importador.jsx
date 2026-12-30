@@ -23,7 +23,8 @@ export default function Importador({ hacer, cerrar, semestre }) {
   const pasoDos = async (elecciones) => {
     const p = await api("/importar/materias", {
       semestre_id: semestre,
-      elecciones: Object.fromEntries(Object.entries(elecciones).filter(([, v]) => v !== "omitir")),
+      nunca: Object.keys(elecciones).filter((k) => elecciones[k] === "nunca"),
+      elecciones: Object.fromEntries(Object.entries(elecciones).filter(([, v]) => v !== "omitir" && v !== "nunca")),
     });
     if (!p.length) return guardar({}); // nada nuevo que preguntar
     setCats(Object.fromEntries(p.flatMap((m) => m.actividades.map((a) => [a.id, a.sugerida]))));
@@ -33,7 +34,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
     hacer(async () => {
       const o = await api(`/importar/opciones?semestre_id=${semestre}`);
       if (!o.cursos_nuevos.length) return pasoDos({});
-      setMaterias(Object.fromEntries(o.cursos_nuevos.map((c) => [c.id, c.sugerida])));
+      setMaterias(Object.fromEntries(o.cursos_nuevos.map((c) => [c.id, c.borrada ? "falta" : c.sugerida])));
       setLibres(o.materias_libres);
       setCursos(o.cursos_nuevos);
     });
@@ -50,7 +51,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
             const c = await api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) });
             setPendientes((p) => p.map((x) => x.id === m.id ? { ...x, categorias: [c] } : x));
           })}>
-            <input name="nombre" placeholder="Nueva categoría" required /> <input name="porcentaje" type="number" min="0" max="100" placeholder="%" required />
+            <input name="nombre" placeholder="Nueva categoría" required /> <input name="porcentaje" type="number" min="0" max="100" placeholder="% (opcional)" />
           </Form>
         </div>)}
         {listo ? <Cartas items={conCategorias} cancelar={cerrar}
@@ -66,13 +67,17 @@ export default function Importador({ hacer, cerrar, semestre }) {
       </> : cursos && <>
         <h3>Paso 1: ¿ya tenías alguna de estas materias?</h3>
         {cursos.map((c) => <div key={c.id}>{c.nombre}{" "}
-          <select value={materias[c.id] ?? ""} onChange={(e) => setMaterias({ ...materias, [c.id]: e.target.value === "omitir" ? "omitir" : num(e.target.value) })}>
+          {c.borrada ? <select value={materias[c.id] ?? ""} onChange={(e) => setMaterias({ ...materias, [c.id]: e.target.value || null })}>
+            <option value="falta" disabled>La borraste, ¿qué hago?</option>
+            <option value="">Crearla de nuevo</option>
+            <option value="nunca">No volver a mostrarla</option>
+          </select> : <select value={materias[c.id] ?? ""} onChange={(e) => setMaterias({ ...materias, [c.id]: e.target.value === "omitir" ? "omitir" : num(e.target.value) })}>
             <option value="">No, crear nueva</option>
             <option value="omitir">No importar en este semestre</option>
             {libres.map((m) => <option key={m.id} value={m.id}>Sí: {m.nombre}</option>)}
-          </select>
+          </select>}
         </div>)}
-        <button onClick={() => hacer(() => pasoDos(materias))}>Siguiente</button>
+        <button disabled={Object.values(materias).includes("falta")} onClick={() => hacer(() => pasoDos(materias))}>Siguiente</button>
       </>}
     </section>
   );
