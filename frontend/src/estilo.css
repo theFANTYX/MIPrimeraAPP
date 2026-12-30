@@ -322,3 +322,9 @@ span.solo-compu { display: contents }
   .barra > div { flex: 1 }
 }
 @media (max-width: 600px) { article > .acciones .final { display: contents } article > .acciones .hamburguesa { order: 2 } }
+/* Inicio en teléfono: el menú ≡ siempre al extremo derecho */
+@media (max-width: 600px) {
+  .inicio .acciones { display: flex; align-items: center }
+  .inicio .acciones > button { flex: 1; width: auto; min-width: 0 }
+  .inicio .acciones .hamburguesa { margin-left: auto; flex: none }
+}
