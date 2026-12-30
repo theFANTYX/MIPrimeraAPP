@@ -1,4 +1,5 @@
 // Ajustes: tema, nombre de usuario y borrar cuenta
+import Ayuda from "../componentes/Ayuda";
 import { useEffect, useRef, useState } from "react";
 import { Interruptores } from "../componentes/Reglas";
 import Form from "../componentes/Form";
@@ -46,7 +47,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
         </div>)}
       </section> : <>
       <section>
-        <h3>Promedios</h3>
+        <h3>Promedios <Ayuda titulo="Escala"><p>Elige cómo ver tus promedios: sobre 10 (8.5) o sobre 100 (85). Tus calificaciones no cambian.</p></Ayuda></h3>
         <div className="fila">{[10, 100].map((n) => <button key={n} className={d.escala === n ? "" : "suave"} onClick={() => poner({ escala: n })}>Sobre {n}</button>)}</div>
       </section>
       <section>

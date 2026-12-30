@@ -1,4 +1,5 @@
 // Detalle de una actividad: nada se guarda hasta tocar "Aceptar cambios"
+import Ayuda from "./Ayuda";
 import { useState } from "react";
 import Barra from "./Barra";
 import PuntosMax from "./PuntosMax";
@@ -44,6 +45,8 @@ export default function Actividad({ m, t, hacer, volver }) {
         <p>{corta(d.fecha)}{t.tarde ? ", entregada tarde" : ""}</p>
       </header>
       {t.enlace && <a className="boton ver-classroom" href={t.enlace} target="_blank" rel="noreferrer">Ver en Classroom</a>}
+      <p className="pista">Nada se guarda hasta tocar “Aceptar cambios”. <Ayuda titulo="Calificación y esperada">
+        <p><b>Calificación</b>: la que ya te dieron.</p><p><b>Creo que sacaré</b>: solo sirve para el promedio esperado.</p><p>Consejo: si aún no te califican, déjala vacía; no cuenta como cero.</p></Ayuda></p>
       <div className="detalle">
         {especial && <div className="panel ancho">
           <h3>Actividad especial: punto extra</h3>
@@ -81,7 +84,7 @@ export default function Actividad({ m, t, hacer, volver }) {
       </div> : (especial || activa("extra")) && <button className="suave" disabled={hay} onClick={() => (especial ? aNormal() : setConvertir({ puntos: 1, sobre: "materia" }))}>
         {especial ? "Convertir en actividad normal" : "Convertir en actividad especial"}</button>}
       <div className="guardar">
-        <button className="suave" disabled={!hay} onClick={() => { setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>
+        <button className="suave" disabled={!hay} onClick={() => { if (!confirm("¿Descartar los cambios?")) return; setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>
         <button disabled={!hay || !d.titulo.trim()} onClick={guardar}>Aceptar cambios</button>
       </div>
     </article>

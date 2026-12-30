@@ -24,9 +24,10 @@ export default function NuevaMateria({ semestre, hacer, api, volver }) {
   };
   return (
     <article>
-      <button className="suave" onClick={() => (paso ? setPaso(paso - 1) : volver())}>‹ Atrás</button>
+      <button className="suave" onClick={() => (paso ? setPaso(paso - 1) : (!d.nombre.trim() || confirm("¿Salir sin crear la materia?")) && volver())}>‹ Atrás</button>
       <section>
         <small>Paso {paso + 1} de 4</small>
+        <p className="pista">Solo el nombre es obligatorio; lo demás puedes cambiarlo después.</p>
         {paso === 0 && <><h2>¿Cómo se llama la materia?</h2><input autoFocus value={d.nombre} onChange={(e) => setD({ ...d, nombre: e.target.value })} /></>}
         {paso === 1 && <><h2>Elige un color</h2><div className="colores">{COLORES.map((c) => <button key={c} aria-label={`Color ${c}`} aria-pressed={d.color === c} className={d.color === c ? "elegido" : ""} style={{ background: c }} onClick={() => setD({ ...d, color: c })} />)}</div></>}
         {paso === 2 && <><h2>Categorías</h2>

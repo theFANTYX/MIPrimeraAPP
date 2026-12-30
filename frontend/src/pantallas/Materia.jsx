@@ -1,4 +1,5 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
+import Ayuda from "../componentes/Ayuda";
 import { useState } from "react";
 import MenuMateria from "../componentes/MenuMateria";
 import Pendientes, { BotonPendientes } from "./Agenda";
@@ -64,7 +65,8 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
           </>}
           {panel === "meta" && <>
             <h3>{m.meta == null ? "Ponte una primera meta de promedio" : "Tu meta de promedio"}</h3>
-            <p className="pista">Puedes cambiar la meta en cualquier momento.</p>
+            <p className="pista">Puedes cambiar la meta en cualquier momento. <Ayuda titulo="Tu meta">
+              <p>Es el promedio que quieres lograr. Con ella te decimos cuánto necesitas en lo que falta.</p></Ayuda></p>
             <Barra value={meta} max={escala} step={escala === 10 ? 0.1 : 1} label={`Meta (de ${escala})`} onChange={setMeta} />
             {activa("limites") && <>
               <label>Redondeo <select value={m.redondeo ?? ""} onChange={(e) => editarMateria({ redondeo: num(e.target.value) })}><option value="">Sin redondeo</option><option value="0">A entero</option><option value="1">A un decimal</option></select></label>
@@ -113,6 +115,8 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
       </div>
       {necesito(m) && <p className="necesito">{necesito(m)}</p>}
       <Desglose m={m} />
+      <p className="pista">Toca una actividad para calificarla o editarla. <Ayuda titulo="Categorías y promedio">
+        <p>Las categorías son las partes de tu calificación (exámenes, tareas…) y su porcentaje es cuánto valen.</p><p>Una categoría sin calificaciones todavía no baja tu promedio.</p><p>Consejo: copia los porcentajes tal como los dio tu profesor.</p></Ayuda></p>
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
         if (c.id === null && !tareas.length) return null;

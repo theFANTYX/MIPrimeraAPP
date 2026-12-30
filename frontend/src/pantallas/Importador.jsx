@@ -1,3 +1,4 @@
+import Ayuda from "../componentes/Ayuda";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Cartas from "../componentes/Cartas";
 import Cats from "../componentes/OpcionesCategoria";
@@ -53,7 +54,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
     });
   }, []);
 
-  const opcion = (elegir, curso, valor, texto, principal) => <button key={texto} className={principal ? "" : "suave"} onClick={() => elegir([curso, valor])}>{texto}</button>;
+  const opcion = (elegir, curso, valor, texto, principal) => <button key={texto} className={principal ? "" : "suave"} onClick={() => (valor !== "nunca" || confirm("Ya no te preguntaremos por esta materia. ¿Seguro?")) && elegir([curso, valor])}>{texto}</button>;
 
   const nueva = useRef();
   nueva.current = crear;
@@ -70,9 +71,10 @@ export default function Importador({ hacer, cerrar, semestre }) {
 
   return (
     <article className="pantalla">
-      <button className="suave" onClick={cerrar}>‹ Cancelar</button>
+      <button className="suave" onClick={() => confirm("¿Seguro que quieres cancelar la importación? Las materias que ya se crearon se quedan.") && cerrar()}>‹ Cancelar</button>
       {pendientes ? <>
         <h3>Paso 2: organiza tus actividades</h3>
+        <p className="pista">Desliza o usa los botones. Hacia arriba creas otra categoría.</p>
         {!listo ? <Cartas key="cat" items={sinCat} sinGuardar alTerminar={() => setListo(true)}
           render={(m, elegir) => {
             const hechas = pendientes.find((x) => x.id === m.id).categorias;
@@ -82,7 +84,7 @@ export default function Importador({ hacer, cerrar, semestre }) {
               <button className="suave" onClick={() => elegir()}>{hechas.length ? "Continuar" : "Saltar"}</button>
             </>;
           }} />
-          : conCategorias.length > 0 && <Cartas key="act" items={conCategorias} cancelar={cerrar}
+          : conCategorias.length > 0 && <Cartas key="act" items={conCategorias} cancelar={() => confirm("¿Seguro que quieres cancelar la importación?") && cerrar()}
             alTerminar={(r) => hacer(() => guardar(Object.fromEntries(r)), "Importado")}
             render={(a, elegir) => <><h3>{a.titulo}</h3><p>{a.materia}</p>
               <select value={elegida(a) ?? ""} onChange={(e) => setCats({ ...cats, [a.id]: num(e.target.value) })}><Cats cats={a.categorias} /></select>
@@ -94,6 +96,8 @@ export default function Importador({ hacer, cerrar, semestre }) {
             }} />}
       </> : cursos && <>
         <h3>Paso 1: ¿ya tenías alguna de estas materias?</h3>
+        <p className="pista">Así no se duplican. <Ayuda titulo="Importar">
+          <p>Si ya la creaste a mano, elige “Sí” y se une con la de Classroom.</p><p>Consejo: usa “‹ Anterior” si te equivocas.</p></Ayuda></p>
         <Cartas items={cursos} sinGuardar alTerminar={(r) => hacer(() => pasoDos(Object.fromEntries(r)))}
           render={(c, elegir) => <>
             <h3>{c.nombre}</h3>

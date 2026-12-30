@@ -1,3 +1,4 @@
+import Ayuda from "./componentes/Ayuda";
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { color, corta, pendiente, ponerEscala, ponerFunciones, urgencia } from "./util";
@@ -69,7 +70,7 @@ export default function App() {
             <summary aria-label="Cambiar de semestre">▾</summary>
             <div>
               {semestres.map((x) => <button key={x.id} className={x.id === actual?.id ? "" : "suave"} onClick={(e) => { setElegido(x.id); setImportando(false); setAbierta(null); setVerPromedios(false); setCreando(false); setPantalla(null); e.currentTarget.closest("details").open = false; }}>{x.nombre}</button>)}
-              {actual && delSemestre.length === 0 && semestres.length > 1 && <button className="enlace" onClick={() => hacer(async () => { await api(`/semestres/${actual.id}`, null, "DELETE"); setElegido(null); })}>Borrar semestre vacío</button>}
+              {actual && delSemestre.length === 0 && semestres.length > 1 && <button className="suave" onClick={() => hacer(async () => { await api(`/semestres/${actual.id}`, null, "DELETE"); setElegido(null); })}>Borrar semestre vacío</button>}
             </div>
           </details>
           <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}>+</button>
@@ -83,8 +84,8 @@ export default function App() {
             {user.nombre && <b>{user.nombre}</b>}
             <small>{user.email}</small>
             <button className="suave" onClick={(e) => { setImportando(false); setPantalla("ajustes"); e.currentTarget.closest("details").open = false; }}>Ajustes</button>
-            {user.classroom_activo && <a href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
-            <button className="suave" onClick={salir}>Salir</button>
+            {user.classroom_activo && <a className="boton suave" href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
+            <button className="suave" onClick={() => confirm("¿Seguro que quieres cerrar sesión?") && salir()}>Salir</button>
           </div>
         </details>
       </header>
@@ -110,7 +111,7 @@ export default function App() {
               <button className="grande" onClick={() => setCreando(true)}>+ Crear materia</button>
               {user.classroom_activo && (user.classroom
                 ? <button className="suave" onClick={() => setImportando(true)}>Importar materias de Classroom</button>
-                : <a href="/api/google/conectar">Conectar Google para importar de Classroom</a>)}
+                : <a className="boton suave" href="/api/google/conectar">Conectar Google para importar de Classroom</a>)}
             </div> : <>
             <div className="inicio">
               <div className="acciones">
@@ -123,6 +124,8 @@ export default function App() {
                 <button className="suave" onClick={() => setCreando(true)}>+ Crear materia</button>
               </div>
             </div>
+            <p className="pista">Toca una materia para ver sus actividades, o un pendiente para abrirlo. <Ayuda titulo="Tu inicio">
+              <p><b>Pendientes</b>: revisas una por una lo que no has entregado.</p><p><b>Calificar</b>: pones las notas que te faltan.</p><p><b>⋮</b> en cada materia: color, semestre o borrar.</p><p>Consejo: rojo es vencido; amarillo, para hoy o mañana.</p></Ayuda></p>
             <div className="rejilla">{delSemestre.map((m) => <div key={m.id} className="tarjeta">
               <button onClick={() => abrir(m.id)}><span className="banner" style={{ background: color(m) }}>{m.nombre}</span></button>
               <div className="cuerpo">

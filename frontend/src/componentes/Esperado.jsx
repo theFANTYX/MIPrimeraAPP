@@ -18,7 +18,7 @@ export function Botones({ materias, abrir }) {
     <div className="fila">
       {faltan && <button onClick={() => abrir({ campo: "esperada" })}>Poner calificación esperada</button>}
       <button onClick={() => abrir({ campo: "calificacion" })}>Calificar</button>
-      {!faltan && <button className="enlace" onClick={() => abrir({ campo: "esperada", todas: true })}>Rellenar esperadas de nuevo</button>}
+      {!faltan && <button className="suave" onClick={() => abrir({ campo: "esperada", todas: true })}>Rellenar esperadas de nuevo</button>}
     </div>
   );
 }
@@ -48,6 +48,7 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
         <h3>{esperada ? "¿Cuánto esperas sacar?" : "¿Cuánto sacaste?"}</h3>
         {t ? <>
           <p><b>{t.titulo}</b><br />{t.materia}</p>
+          <p className="pista">{esperada ? "Es una estimación: no cambia tu promedio real." : "Si aún no te la dan, toca Omitir."} Se guarda al terminar o al salir.</p>
           <Barra key={t.id} value={max} max={Math.round(max * t.tope * 100) / 100} step={max <= 10 ? 0.1 : 1} label={`de ${max}`} onChange={setValor} />
           {sig && <p><small>Sigue: {sig.titulo} ({sig.materia})</small></p>}
           <button className="suave" onClick={avanzar}>Omitir</button>
@@ -57,7 +58,7 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
           <button onClick={volver}>Listo</button>
         </>}
       </section>
-      {esperada && <button className="enlace" onClick={() => { setCola(lista.map((x) => x.id)); setValor(null); }}>Rellenar todas de nuevo</button>}
+      {esperada && <button className="suave" onClick={() => { setCola(lista.map((x) => x.id)); setValor(null); }}>Rellenar todas de nuevo</button>}
     </article>
   );
 }

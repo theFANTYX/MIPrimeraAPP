@@ -10,7 +10,7 @@ export default function Asignar({ m, c, hacer, volver }) {
   const fin = (r) => { volver(); hacer(async () => { for (const [id, categoria_id] of r) await api(`/tareas/${id}`, { categoria_id }, "PATCH"); }, "Guardado"); };
   return (
     <article className="pantalla">
-      <button className="suave" onClick={volver}>‹ Cancelar</button>
+      <button className="suave" onClick={() => (!lista.length || confirm("¿Cancelar? No se guardará lo que elegiste.")) && volver()}>‹ Cancelar</button>
       <h3>¿Van en {c.nombre}?</h3>
       {!lista.length && <p>No hay actividades sin categoría.</p>}
       <Cartas items={lista} cancelar={volver} alTerminar={fin}

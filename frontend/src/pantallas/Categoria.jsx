@@ -1,4 +1,5 @@
 // Editar una categoría viendo cómo se reparte el 100% en una gráfica de pastel
+import Ayuda from "../componentes/Ayuda";
 import { useState } from "react";
 import { activa } from "../util";
 import Asignar from "../componentes/Asignar";
@@ -21,7 +22,7 @@ export default function Categoria({ m, c, hacer, api, volver }) {
   if (asignar) return <Asignar m={m} c={c} hacer={hacer} volver={() => setAsignar(false)} />;
   return (
     <article>
-      <button className="suave" onClick={volver}>‹ {m.nombre}</button>
+      <button className="suave" onClick={() => ((nombre === c.nombre && Number(pct) === c.porcentaje) || confirm("¿Salir sin guardar los cambios?")) && volver()}>‹ {m.nombre}</button>
       <section>
         <div className="pastel" role="img" aria-label="Reparto de porcentajes" style={{ background: `conic-gradient(${pastel})` }} />
         {todas.map((x, i) => <p key={x.id} className="leyenda"><i style={{ background: x.id ? TONOS[i % TONOS.length] : "#cbd5e1" }} />{x.nombre}: {x.porcentaje}%</p>)}
@@ -32,6 +33,8 @@ export default function Categoria({ m, c, hacer, api, volver }) {
         {activa("tiempo") && <label>Peso por fecha <select value={reglas.tiempo ?? ""} onChange={(e) => setReglas({ ...reglas, tiempo: e.target.value || null })}><option value="">Todas igual</option><option value="recientes">Las recientes pesan más</option><option value="antiguas">Las antiguas pesan más</option></select></label>}
         {activa("opcionales") && <label><input type="checkbox" checked={reglas.opcional} onChange={(e) => setReglas({ ...reglas, opcional: e.target.checked })} /> Categoría opcional</label>}
         {activa("requisitos") && regla("minimo", "Mínimo obligatorio (%)")}
+        <p className="pista">El porcentaje es opcional. <Ayuda titulo="Porcentaje">
+          <p>Es cuánto vale esta categoría en tu calificación final. Sin porcentaje, sus actividades cuentan como las que no tienen categoría.</p></Ayuda></p>
         <button className="suave" onClick={() => setAsignar(true)}>Meter actividades sin categoría aquí</button>
         <button onClick={() => hacer(async () => { await api(`/categorias/${c.id}`, { nombre, porcentaje: Number(pct), ...reglas }, "PUT"); volver(); }, "Guardado")}>Guardar</button>
       </section>

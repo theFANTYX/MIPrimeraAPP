@@ -1,5 +1,12 @@
 // Todas las llamadas al backend pasan por aquí
-export async function api(ruta, datos, metodo = datos ? "POST" : "GET") {
+const enCurso = new Map();
+export function api(ruta, datos, metodo = datos ? "POST" : "GET") {
+  if (metodo === "GET") return pedir(ruta, datos, metodo);
+  const clave = metodo + ruta + JSON.stringify(datos ?? "");
+  if (!enCurso.has(clave)) enCurso.set(clave, pedir(ruta, datos, metodo).finally(() => enCurso.delete(clave)));
+  return enCurso.get(clave);
+}
+async function pedir(ruta, datos, metodo) {
   let r;
   try {
     r = await fetch("/api" + ruta, {
