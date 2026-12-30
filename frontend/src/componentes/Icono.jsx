@@ -1,5 +1,6 @@
 // Iconos de trazo redondeado y logotipo de Rumbo
 const TRAZOS = {
+  menu: "M5 7h14M5 12h14M5 17h14",
   flecha: "M6 9l6 6 6-6", puntos: "M12 5h.01M12 12h.01M12 19h.01", mas: "M12 5v14M5 12h14",
   materias: "M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5", calendario: "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5",
 };

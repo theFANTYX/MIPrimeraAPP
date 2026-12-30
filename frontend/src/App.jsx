@@ -1,3 +1,4 @@
+import MenuTel from "./componentes/MenuTel";
 import Icono, { Marca } from "./componentes/Icono";
 import { confirmar } from "./dialogos";
 import Codigo from "./componentes/Codigo";
@@ -27,6 +28,7 @@ export default function App() {
   const [revisando, setRevisando] = useState(true); // ¿ya hay sesión?
   ponerEscala(user?.escala);
   usuarioTutorial(user);
+  document.documentElement.dataset.tips = user?.tutoriales?.tips === false ? "no" : "";
   ponerFunciones(user?.funciones);
   const [materias, setMaterias] = useState([]);
   const [importando, setImportando] = useState(false);
@@ -88,7 +90,7 @@ export default function App() {
           <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}><Icono n="mas" /></button>
         </div>
         {user.classroom_activo && (user.classroom
-          ? <button onClick={() => { setPantalla(null); setImportando(true); }}>Importar cambios de Classroom</button>
+          ? <button className="solo-compu" onClick={() => { setPantalla(null); setImportando(true); }}>Importar cambios de Classroom</button>
           : <a className="boton" href="/api/google/conectar">Conectar Google</a>)}
         <details className="menu perfil">
           <summary aria-label="Mi cuenta">{(user.nombre || user.email)[0].toUpperCase()}</summary>
@@ -96,6 +98,7 @@ export default function App() {
             {user.nombre && <b>{user.nombre}</b>}
             <small>{user.email}</small>
             <button className="suave" onClick={(e) => { setImportando(false); setPantalla("ajustes"); e.currentTarget.closest("details").open = false; }}>Ajustes</button>
+            {user.classroom_activo && user.classroom && <button className="suave" onClick={(e) => { setPantalla(null); setImportando(true); e.currentTarget.closest("details").open = false; }}>Importar cambios de Classroom</button>}
             {user.classroom_activo && <a className="boton suave" href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
             <button className="suave" onClick={async () => (await confirmar("¿Seguro que quieres cerrar sesión?")) && salir()}>Salir</button>
           </div>
@@ -130,9 +133,14 @@ export default function App() {
               <div className="acciones">
                 {porRevisar.length > 0 && <button className="suave" onClick={() => setPantalla("cambios")}>Revisar cambios ({porRevisar.length})</button>}
                 <BotonPendientes materias={delSemestre} abrir={() => setPantalla("pendientes")} />
-                <BotonCalificar materias={delSemestre} abrir={() => setPantalla("calificar")} />
+                <span className="solo-compu"><BotonCalificar materias={delSemestre} abrir={() => setPantalla("calificar")} /></span>
+                <MenuTel>
+                  <BotonCalificar materias={delSemestre} abrir={() => setPantalla("calificar")} />
+                  <button onClick={() => setVerPromedios(true)}>Calcular promedios generales</button>
+                  <button className="suave" onClick={() => setCreando(true)}>+ Crear materia</button>
+                </MenuTel>
               </div>
-              <div className="derecha">
+              <div className="derecha solo-compu">
                 <button onClick={() => setVerPromedios(true)}>Calcular promedios generales</button>
                 <button className="suave" onClick={() => setCreando(true)}>+ Crear materia</button>
               </div>

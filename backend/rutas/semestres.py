@@ -30,6 +30,13 @@ def semestres(u: User = Depends(usuario_actual), db=Depends(get_db)):
 def crear(d: SemestreIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
     return guardar(db, Semestre(user_id=u.id, nombre=d.nombre))
 
+@router.put("/{id}")
+def renombrar(id: int, d: SemestreIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
+    s = mi_semestre(db, u, id)
+    s.nombre = d.nombre
+    db.commit()
+    return {"ok": True}
+
 @router.delete("/{id}")
 def borrar(id: int, u: User = Depends(usuario_actual), db=Depends(get_db)):
     s = mi_semestre(db, u, id)

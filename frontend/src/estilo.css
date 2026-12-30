@@ -303,3 +303,22 @@ button.lado.activo { transform: scale(1.07); box-shadow: 0 0 0 3px var(--texto) 
   .marcadores strong { font-size: 2rem }
   .marcadores small { display: none }
 }
+/* Ayudas desactivadas */
+:root[data-tips="no"] .ayuda, :root[data-tips="no"] p.pista:not(.fija) { display: none }
+.solo-tel { display: none }
+span.solo-compu { display: contents }
+.semestre-fila > button.suave:first-of-type { margin-left: 0 }
+@media (max-width: 600px) {
+  .solo-compu, span.solo-compu { display: none !important }
+  .solo-tel { display: block }
+  .hamburguesa { justify-self: end }
+  .hamburguesa summary { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--acento); background: var(--tarjeta); color: var(--acento) }
+  .hamburguesa > div { width: 250px; gap: 6px; padding: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .25) }
+  .barra, .inicio, article > .acciones { position: sticky; z-index: 15; background: var(--fondo) }
+  .barra { top: 0; padding: 6px 0; z-index: 16 }
+  .inicio, article > .acciones { top: 56px; padding: 4px 0 }
+  .barra .perfil { order: -1 }
+  .barra .perfil > div { left: 0; right: auto }
+  .barra > div { flex: 1 }
+}
+@media (max-width: 600px) { article > .acciones .final { display: contents } article > .acciones .hamburguesa { order: 2 } }

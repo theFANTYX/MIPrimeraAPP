@@ -1,4 +1,5 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
+import MenuTel from "../componentes/MenuTel";
 import Icono from "../componentes/Icono";
 import { confirmar } from "../dialogos";
 import Tutorial from "../componentes/Tutorial";
@@ -109,12 +110,17 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
 
       <div className="acciones">
         {boton("nueva", "+ Actividad")}
-        {boton("categoria", "+ Categoría")}
+        <span className="solo-compu">{boton("categoria", "+ Categoría")}</span>
         <BotonPendientes materias={[m]} abrir={() => setPend(true)} />
-        {boton("meta", m.meta != null ? `Meta: ${aEscala(m.meta)}` : "Meta")}
+        <span className="solo-compu">{boton("meta", m.meta != null ? `Meta: ${aEscala(m.meta)}` : "Meta")}</span>
+        <MenuTel>
+          {boton("categoria", "+ Categoría")}
+          {boton("meta", m.meta != null ? `Meta: ${aEscala(m.meta)}` : "Meta")}
+          <button onClick={() => setVer("promedio")}>Calcular promedio</button>
+        </MenuTel>
         <div className="final">
           <BotonCalificar materias={[m]} abrir={() => setLlenar({ campo: "calificacion" })} />
-          <button onClick={() => setVer("promedio")}>Calcular promedio</button>
+          <button className="solo-compu" onClick={() => setVer("promedio")}>Calcular promedio</button>
         </div>
       </div>
       {necesito(m) && <p className="necesito">{necesito(m)}</p>}
@@ -126,6 +132,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         if (c.id === null && !tareas.length) return null;
         return <section key={c.id ?? "sin"}>
           <div className="encabezado"><h3>{c.etiqueta ?? c.nombre} {c.porcentaje > 0 && <small>{c.porcentaje}%</small>}</h3>
+            {c.id === null && <button className="suave redondo" aria-label="Crear categoría" title="Crear categoría" onClick={() => { setExtra(null); setPanel("categoria"); }}><Icono n="mas" /></button>}
             {c.id !== null && <Menu><button onClick={() => setVer(c.id)}>Editar categoría</button><button className="suave" onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>}</div>
           {!tareas.length && <p>Sin actividades.</p>}
           {tareas.map((t) => <div key={t.id} className="actividad">

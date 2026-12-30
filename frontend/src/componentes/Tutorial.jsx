@@ -20,7 +20,7 @@ const marcar = (id, visto) => {
 
 export default function Tutorial({ id }) {
   const [paso, setPaso] = useState(vistos()[id] ? null : 0);
-  if (paso === null) return null;
+  if (paso === null || vistos().tips === false) return null;
   const [nombre, pasos] = TUTORIALES[id];
   const cerrar = () => { marcar(id, true); setPaso(null); };
   return (
@@ -39,6 +39,8 @@ export function AjustesTutoriales() {
   const [v, setV] = useState(vistos);
   return (
     <section>
+      <h3>Ayudas</h3>
+      <label><input type="checkbox" checked={v.tips !== false} onChange={(e) => { marcar("tips", e.target.checked); document.documentElement.dataset.tips = e.target.checked ? "" : "no"; setV({ ...v, tips: e.target.checked }); }} /> Mostrar notas, botones “?” y tutoriales</label>
       <h3>Tutoriales</h3>
       {Object.entries(TUTORIALES).map(([id, [nombre]]) => <label key={id}>
         <input type="checkbox" checked={!v[id]} onChange={(e) => { marcar(id, !e.target.checked); setV({ ...v, [id]: !e.target.checked }); }} /> Activar tutorial de {nombre} nuevamente</label>)}

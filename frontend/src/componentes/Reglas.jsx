@@ -47,7 +47,7 @@ export function Desglose({ m }) {
   return (
     <>
       {letra(p.real) && <p className="necesito">Nivel: {letra(p.real)}</p>}
-      {p.requisitos.map((q, i) => <p key={i} className={q.cumple === false ? "falla" : "pista"}>
+      {p.requisitos.map((q, i) => <p key={i} className={q.cumple === false ? "falla" : "pista fija"}>
         {q.cumple === null ? "Falta calificar" : q.cumple ? "✓ Cumples" : "✗ No cumples"} el mínimo de {q.minimo}% en {q.nombre}</p>)}
       {p.real !== null && <details className="panel">
         <summary>Cómo se calcula</summary>

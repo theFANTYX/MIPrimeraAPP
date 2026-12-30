@@ -25,7 +25,7 @@ class Funciones(BaseModel):
     letras: str = Field("", max_length=300)
 
 class Perfil(BaseModel):
-    tutoriales: dict[Literal["inicio", "materia", "actividad", "calendario"], bool] | None = None
+    tutoriales: dict[Literal["inicio", "materia", "actividad", "calendario", "tips"], bool] | None = None
     funciones: Funciones | None = None
     nombre: str | None = Field(None, min_length=1, max_length=40)
     escala: Literal[10, 100] | None = None

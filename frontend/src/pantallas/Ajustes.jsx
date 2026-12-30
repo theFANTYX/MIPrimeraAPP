@@ -1,5 +1,5 @@
 // Ajustes: tema, nombre de usuario y borrar cuenta
-import { confirmar } from "../dialogos";
+import { confirmar, pedirTexto } from "../dialogos";
 import { AjustesTutoriales } from "../componentes/Tutorial";
 import Ayuda from "../componentes/Ayuda";
 import { useEffect, useRef, useState } from "react";
@@ -40,7 +40,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
       <button className="suave" onClick={volver}>‹ Volver</button>
       <div className="pestanas">{[["ajustes", "Ajustes"], ["ignorados", `Ignorados (${ignoradas.length})`], ["extra", "Funcionalidades extra"]].map(([k, n]) =>
         <button key={k} aria-pressed={pestana === k} onClick={() => setPestana(k)}>{n}</button>)}</div>
-      <p className="pista">Los cambios se guardan al salir de Ajustes.</p>
+      <p className="pista fija">Los cambios se guardan al salir de Ajustes.</p>
       {pestana === "extra" ? <Interruptores user={{ funciones: d.funciones }} guardar={(funciones) => poner({ funciones })} /> : pestana === "ignorados" ? <section>
         {!ignoradas.length && <p>No has ignorado ningún pendiente.</p>}
         {ignoradas.map((x) => <div key={x.id} className="semestre-fila">
@@ -66,7 +66,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
         {semestres.map((s) => {
           const n = materias.filter((m) => m.semestre_id === s.id).length;
           return <div key={s.id} className="semestre-fila">
-            <b>{s.nombre}</b> <small>{n ? `${n} materias` : "vacío"}</small>
+            <b>{s.nombre}</b> <button className="suave" onClick={async () => { const n = await pedirTexto("Nombre del semestre", s.nombre); if (n?.trim() && n !== s.nombre) hacer(() => api(`/semestres/${s.id}`, { nombre: n.trim() }, "PUT"), "Guardado"); }}>Cambiar nombre</button> <small>{n ? `${n} materias` : "vacío"}</small>
             {n ? <details><summary>Borrar</summary>
               <Form boton="Borrar semestre" onSend={(d) => borrarSemestre(s, d)}>
                 <input name="password" type="password" placeholder="Tu contraseña" autoComplete="current-password" required />

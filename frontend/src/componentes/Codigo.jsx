@@ -9,7 +9,7 @@ export default function Codigo({ codigo, cerrar }) {
       <div>
         <h3>Guarda tu código de recuperación</h3>
         <p className="clave">{codigo}</p>
-        <p className="pista">Es la única forma de entrar si olvidas tu contraseña. No se vuelve a mostrar.</p>
+        <p className="pista fija">Es la única forma de entrar si olvidas tu contraseña. No se vuelve a mostrar.</p>
         <button className="suave" onClick={() => navigator.clipboard?.writeText(codigo).then(() => setCopiado(true))}>{copiado ? "Copiado" : "Copiar"}</button>
         <button onClick={async () => (await confirmar("¿Ya guardaste tu código? No se volverá a mostrar.")) && cerrar()}>Ya lo guardé</button>
       </div>
