@@ -1,4 +1,5 @@
 """Registro, inicio y cierre de sesión."""
+import json
 import time
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -23,7 +24,12 @@ class Datos(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     nombre: str = Field("", max_length=40)
 
+class Funciones(BaseModel):
+    activas: list[str] = []
+    letras: str = Field("", max_length=300)
+
 class Perfil(BaseModel):
+    funciones: Funciones | None = None
     nombre: str | None = Field(None, min_length=1, max_length=40)
     escala: Literal[10, 100] | None = None
 
@@ -31,7 +37,7 @@ class Clave(BaseModel):
     password: str = Field(max_length=128)
 
 def info(u: User):
-    return {"email": u.email, "nombre": u.nombre, "escala": u.escala or 10, "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
+    return {"email": u.email, "nombre": u.nombre, "escala": u.escala or 10, "funciones": json.loads(u.funciones or "{}"), "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
 
 @router.post("/registro")
 def registro(d: Datos, request: Request, db=Depends(get_db)):
@@ -73,6 +79,8 @@ def yo(u: User = Depends(usuario_actual)):
 def cambiar_perfil(d: Perfil, u: User = Depends(usuario_actual), db=Depends(get_db)):
     if d.nombre:
         u.nombre = d.nombre.strip() or None
+    if d.funciones:
+        u.funciones = d.funciones.model_dump_json()
     if d.escala:
         u.escala = d.escala
     db.commit()

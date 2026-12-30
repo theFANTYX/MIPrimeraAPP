@@ -4,11 +4,11 @@ import Barra from "./Barra";
 import CamposExtra, { datosExtra, destino } from "./Extra";
 import Cats from "./OpcionesCategoria";
 import { api } from "../api";
-import { color, corta, dia, num } from "../util";
+import { activa, color, corta, dia, num } from "../util";
 
 export default function Actividad({ m, t, hacer, volver }) {
   const inicial = { titulo: t.titulo, calificacion: t.calificacion, esperada: t.esperada, puntos_max: t.puntos_max,
-    categoria_id: t.categoria_id, fecha: dia(t.fecha) || null, entregada: !!t.entregada, ignorada: !!t.ignorada,
+    categoria_id: t.categoria_id, fecha: dia(t.fecha) || null, entregada: !!t.entregada, ignorada: !!t.ignorada, estado: t.estado, peso: t.peso, minimo: t.minimo,
     extra_puntos: t.extra_puntos, extra_tarea_id: t.extra_tarea_id, extra_categoria_id: t.extra_categoria_id };
   const [d, setD] = useState(inicial);
   const [vuelta, setVuelta] = useState({}); // reinicia una barra
@@ -23,13 +23,14 @@ export default function Actividad({ m, t, hacer, volver }) {
   };
   const [convertir, setConvertir] = useState(null); // {puntos, sobre} mientras se elige
   const especial = t.extra_puntos !== null;
-  const tope = (m.tope || 100) / 100;
+  const tope = activa("tope") ? (m.tope || 100) / 100 : 1;
   const patch = (datos) => hacer(() => api(`/tareas/${t.id}`, datos, "PATCH"), "Guardado");
   const aNormal = () => confirm(`¿Convertir "${t.titulo}" en actividad normal?`) && patch(datosExtra(null, "materia"));
   const aEspecial = () => {
     const { puntos, sobre } = convertir;
     if (confirm(`"${t.titulo}" dará ${puntos} puntos extra y ya no contará como actividad normal. ¿Confirmar?`)) patch(datosExtra(puntos, sobre));
   };
+  const numero = (k, texto) => <label>{texto} <input type="number" min="0" step="any" value={d[k] ?? ""} onChange={(e) => poner(k, e.target.value === "" ? null : Number(e.target.value))} /></label>;
   const guardar = () => hacer(() => api(`/tareas/${t.id}`, cambios, "PATCH"), "Guardado");
   const casilla = (k, texto) => <label><input type="checkbox" checked={d[k]} onChange={(e) => poner(k, e.target.checked)} /> {texto}</label>;
 
@@ -64,11 +65,17 @@ export default function Actividad({ m, t, hacer, volver }) {
           {casilla("ignorada", "Ignorar pendiente")}
         </div>
       </div>
+      {(activa("estados") || activa("pesos") || activa("requisitos")) && <div className="panel">
+        {activa("estados") && <label>Estado <select value={d.estado ?? ""} onChange={(e) => poner("estado", e.target.value || null)}>
+          <option value="">Normal</option>{["pendiente", "ausente", "incompleta", "exenta"].map((x) => <option key={x}>{x}</option>)}</select></label>}
+        {activa("pesos") && numero("peso", "Peso (las demás valen 1)")}
+        {activa("requisitos") && numero("minimo", "Mínimo obligatorio (%)")}
+      </div>}
       {convertir ? <div className="panel">
         <CamposExtra m={m} propia={t.id} puntos={convertir.puntos} sobre={convertir.sobre} onChange={(puntos, sobre) => setConvertir({ puntos, sobre })} />
         <button className="suave" onClick={() => setConvertir(null)}>Cancelar</button>
         <button disabled={!convertir.puntos} onClick={aEspecial}>Continuar</button>
-      </div> : <button className="enlace" disabled={hay} onClick={() => (especial ? aNormal() : setConvertir({ puntos: 1, sobre: "materia" }))}>
+      </div> : (especial || activa("extra")) && <button className="enlace" disabled={hay} onClick={() => (especial ? aNormal() : setConvertir({ puntos: 1, sobre: "materia" }))}>
         {especial ? "Convertir en actividad normal" : "Convertir en actividad especial"}</button>}
       <div className="guardar">
         <button className="suave" disabled={!hay} onClick={() => { setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>

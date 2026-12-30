@@ -19,6 +19,8 @@ class Materia(Base):
     semestre_id: Mapped[int | None]
     color: Mapped[str | None]
     meta: Mapped[float | None]
+    piso: Mapped[float | None]
+    redondeo: Mapped[int | None]  # 0 = entero, 1 = un decimal
     tope: Mapped[float | None]  # calificación máxima en % (110, etc.)
 
 class MateriaBorrada(Base):
@@ -35,6 +37,9 @@ class Categoria(Base):
     materia_id: Mapped[int] = mapped_column(ForeignKey("materias.id"), index=True)
     nombre: Mapped[str]
     porcentaje: Mapped[float]
+    quitar: Mapped[int | None]   # descarta las N peores
+    mejores: Mapped[int | None]  # solo cuentan las N mejores
+    minimo: Mapped[float | None]
     padre_id: Mapped[int | None]  # subcategoría: % dentro de la de arriba
 
 class Tarea(Base):
@@ -52,6 +57,9 @@ class Tarea(Base):
     tarde: Mapped[bool | None]
     enlace: Mapped[str | None]
     # Actividad especial (puntos extra): sin destino = a toda la materia
+    estado: Mapped[str | None]
+    peso: Mapped[float | None]
+    minimo: Mapped[float | None]
     extra_puntos: Mapped[float | None]
     extra_tarea_id: Mapped[int | None]
     extra_categoria_id: Mapped[int | None]

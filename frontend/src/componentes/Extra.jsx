@@ -12,7 +12,7 @@ export const datosExtra = (puntos, sobre) => ({
 export default function CamposExtra({ m, propia, puntos, sobre, onChange }) {
   return (
     <>
-      <label>Puntos extra que da <input type="number" min="0" step="any" value={puntos ?? ""} onChange={(e) => onChange(e.target.value === "" ? 0 : Number(e.target.value), sobre)} /></label>
+      <label>Puntos extra que da <input type="number" step="any" value={puntos ?? ""} onChange={(e) => onChange(e.target.value === "" ? 0 : Number(e.target.value), sobre)} /></label>
       <label>¿Sobre qué? <select value={sobre} onChange={(e) => onChange(puntos, e.target.value)}>
         <option value="materia">Toda la materia</option>
         <optgroup label="Categoría">{arbol(m.categorias).map((c) => <option key={c.id} value={`c:${c.id}`}>{c.etiqueta}</option>)}</optgroup>

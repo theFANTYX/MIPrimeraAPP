@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import { color, corta, pendiente, ponerEscala, urgencia } from "./util";
+import { color, corta, pendiente, ponerEscala, ponerFunciones, urgencia } from "./util";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
 import Acceso from "./pantallas/Acceso";
@@ -21,6 +21,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [revisando, setRevisando] = useState(true); // ¿ya hay sesión?
   ponerEscala(user?.escala);
+  ponerFunciones(user?.funciones);
   const [materias, setMaterias] = useState([]);
   const [importando, setImportando] = useState(false);
   const [msg, setMsg] = useState("");

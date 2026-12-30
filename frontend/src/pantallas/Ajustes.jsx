@@ -1,5 +1,6 @@
 // Ajustes: tema, nombre de usuario y borrar cuenta
 import { useState } from "react";
+import { Interruptores } from "../componentes/Reglas";
 import Form from "../componentes/Form";
 import { api } from "../api";
 import { tema, temaGuardado } from "../util";
@@ -16,9 +17,9 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
   return (
     <article className="pantalla">
       <button className="suave" onClick={volver}>‹ Volver</button>
-      <div className="pestanas">{[["ajustes", "Ajustes"], ["ignorados", `Pendientes ignorados (${ignoradas.length})`]].map(([k, n]) =>
+      <div className="pestanas">{[["ajustes", "Ajustes"], ["ignorados", `Ignorados (${ignoradas.length})`], ["extra", "Funcionalidades extra"]].map(([k, n]) =>
         <button key={k} aria-pressed={pestana === k} onClick={() => setPestana(k)}>{n}</button>)}</div>
-      {pestana === "ignorados" ? <section>
+      {pestana === "extra" ? <Interruptores user={user} guardar={(funciones) => perfil({ funciones }, "Guardado")} /> : pestana === "ignorados" ? <section>
         {!ignoradas.length && <p>No has ignorado ningún pendiente.</p>}
         {ignoradas.map((x) => <div key={x.id} className="semestre-fila">
           <span><b>{x.titulo}</b><br /><small>{x.materia}</small></span>

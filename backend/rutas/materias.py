@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api")
 
 @router.get("/materias")
 def materias(u: User = Depends(usuario_actual), db=Depends(get_db)):
-    return [detalle(db, m) for m in db.scalars(select(Materia).where(Materia.user_id == u.id))]
+    return [detalle(db, m, u) for m in db.scalars(select(Materia).where(Materia.user_id == u.id))]
 
 @router.post("/materias")
 def crear_materia(d: MateriaIn, u: User = Depends(usuario_actual), db=Depends(get_db)):
@@ -28,6 +28,9 @@ def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=
     m.modo = d.modo
     if "meta" in d.model_fields_set:
         m.meta = d.meta
+    for k in ("piso", "redondeo"):
+        if k in d.model_fields_set:
+            setattr(m, k, getattr(d, k))
     if d.tope:
         m.tope = d.tope
     if d.color:

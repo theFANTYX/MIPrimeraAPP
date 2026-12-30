@@ -1,5 +1,6 @@
 // Editar una categoría viendo cómo se reparte el 100% en una gráfica de pastel
 import { useState } from "react";
+import { activa } from "../util";
 import Barra from "../componentes/Barra";
 
 const TONOS = ["#1f5c99", "#e0892b", "#2e7d5b", "#7a4fa3", "#c2417a", "#00798c"];
@@ -8,6 +9,8 @@ export default function Categoria({ m, c, hacer, api, volver }) {
   const [nombre, setNombre] = useState(c.nombre);
   const [pct, setPct] = useState(c.porcentaje);
   const partes = m.categorias.filter((x) => x.padre_id === c.padre_id).map((x) => (x.id === c.id ? { ...x, nombre, porcentaje: Number(pct) || 0 } : x));
+  const [reglas, setReglas] = useState({ quitar: c.quitar, mejores: c.mejores, minimo: c.minimo });
+  const regla = (k, texto) => <label>{texto} <input type="number" min="0" value={reglas[k] ?? ""} onChange={(e) => setReglas({ ...reglas, [k]: e.target.value === "" ? null : Number(e.target.value) })} /></label>;
   const resto = Math.max(0, 100 - partes.reduce((a, x) => a + x.porcentaje, 0));
   const sueltas = m.tareas.filter((t) => !partes.some((x) => x.id === t.categoria_id && x.porcentaje > 0)).length;
   const todas = [...partes, { id: 0, nombre: sueltas ? `Sin categoría (${sueltas} actividades)` : "Sin asignar", porcentaje: resto }];
@@ -22,7 +25,9 @@ export default function Categoria({ m, c, hacer, api, volver }) {
         {sueltas > 0 && resto === 0 && <p>Las actividades sin categoría no cuentan: baja algún porcentaje para darles peso.</p>}
         <label>Nombre <input value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
         <Barra value={c.porcentaje} max={c.padre_id ? 100 : m.tope || 100} label="Porcentaje" onChange={setPct} />
-        <button onClick={() => hacer(async () => { await api(`/categorias/${c.id}`, { nombre, porcentaje: Number(pct) }, "PUT"); volver(); }, "Guardado")}>Guardar</button>
+        {activa("seleccion") && <>{regla("quitar", "Quitar las N peores")}{regla("mejores", "Contar solo las N mejores")}</>}
+        {activa("requisitos") && regla("minimo", "Mínimo obligatorio (%)")}
+        <button onClick={() => hacer(async () => { await api(`/categorias/${c.id}`, { nombre, porcentaje: Number(pct), ...reglas }, "PUT"); volver(); }, "Guardado")}>Guardar</button>
       </section>
     </article>
   );

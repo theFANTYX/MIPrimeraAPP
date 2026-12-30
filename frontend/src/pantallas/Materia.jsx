@@ -7,11 +7,12 @@ import Resultado, { Barras, diez } from "./Resultado";
 import Llenar, { BotonCalificar, Botones } from "../componentes/Esperado";
 import Cats from "../componentes/OpcionesCategoria";
 import CamposExtra, { datosExtra } from "../componentes/Extra";
+import { Desglose } from "../componentes/Reglas";
 import Actividad from "../componentes/Actividad";
 import Barra from "../componentes/Barra";
 import Form from "../componentes/Form";
 import { api } from "../api";
-import { aEscala, arbol, color, corta, escala, necesito, num } from "../util";
+import { activa, aEscala, arbol, color, corta, escala, necesito, num } from "../util";
 
 // Menú de tres puntitos
 const Menu = ({ children }) => <details className="menu"><summary aria-label="Más opciones">⋮</summary><div>{children}</div></details>;
@@ -48,14 +49,14 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
               <Barra name="max" value={100} max={200} label="Puntos" required />
               <label>Fecha <input name="fecha" type="date" /></label>
               <label>Categoría <select name="cat"><Cats cats={m.categorias} /></select></label>
-              <button type="button" className="suave" aria-pressed={!!extra} onClick={() => setExtra(extra ? null : { puntos: 1, sobre: "materia" })}>{extra ? "Quitar actividad especial" : "Actividad especial"}</button>
+              <button type="button" className="suave" hidden={!activa("extra")} aria-pressed={!!extra} onClick={() => setExtra(extra ? null : { puntos: 1, sobre: "materia" })}>{extra ? "Quitar actividad especial" : "Actividad especial"}</button>
               {extra && <CamposExtra m={m} puntos={extra.puntos} sobre={extra.sobre} onChange={(puntos, sobre) => setExtra({ puntos, sobre })} />}
             </Form>
           </>}
           {panel === "categoria" && <>
             <h3>Nueva categoría</h3>
             <Form boton="Agregar categoría" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje), padre_id: num(d.padre) })))}>
-              <label>Dentro de <select name="padre"><option value="">Ninguna (categoría principal)</option>{arbol(m.categorias).map((c) => <option key={c.id} value={c.id}>{c.etiqueta}</option>)}</select></label>
+              <label hidden={!activa("subcategorias")}>Dentro de <select name="padre"><option value="">Ninguna (categoría principal)</option>{arbol(m.categorias).map((c) => <option key={c.id} value={c.id}>{c.etiqueta}</option>)}</select></label>
               <label>Nombre <input name="nombre" required autoFocus /></label>
               <Barra name="porcentaje" max={m.tope || 100} label="Porcentaje (opcional)" />
             </Form>
@@ -64,6 +65,10 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
             <h3>{m.meta == null ? "Ponte una primera meta de promedio" : "Tu meta de promedio"}</h3>
             <p className="pista">Puedes cambiar la meta en cualquier momento.</p>
             <Barra value={meta} max={escala} step={escala === 10 ? 0.1 : 1} label={`Meta (de ${escala})`} onChange={setMeta} />
+            {activa("limites") && <>
+              <label>Redondeo <select value={m.redondeo ?? ""} onChange={(e) => editarMateria({ redondeo: num(e.target.value) })}><option value="">Sin redondeo</option><option value="0">A entero</option><option value="1">A un decimal</option></select></label>
+              <label>Mínimo final (%) <input type="number" min="0" max="100" defaultValue={m.piso ?? ""} onBlur={(e) => editarMateria({ piso: num(e.target.value) })} /></label>
+            </>}
             <button onClick={() => listo(editarMateria({ meta: meta === null ? null : meta * 10 / escala }))}>Guardar meta</button>
           </>}
         </section>
@@ -105,6 +110,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         </div>
       </div>
       {necesito(m) && <p className="necesito">{necesito(m)}</p>}
+      <Desglose m={m} />
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
         if (c.id === null && !tareas.length) return null;

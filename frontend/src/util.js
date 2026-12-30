@@ -15,15 +15,22 @@ export const ponerEscala = (e) => { escala = e || 10; };
 export const aEscala = (meta) => (meta == null ? null : Math.round(meta * escala) / 10);
 // Qué promedio hace falta en lo pendiente para llegar a la meta
 export function necesito(m) {
-  const { minimo, maximo } = m.promedios;
-  if (m.meta == null || minimo === null || maximo <= minimo) return null;
-  const x = (m.meta * 10 - minimo) / (maximo - minimo);
-  if (x <= 0) return "¡Ya aseguraste tu meta!";
-  if (x > 1) return `Tu meta ya no se alcanza: lo máximo es ${Math.round(maximo * escala / 10) / 10}.`;
-  return `Para tu meta necesitas promediar ${(Math.ceil(x * escala * 10) / 10).toFixed(1)} de ${escala} en lo que falta.`;
+  const x = m.promedios.necesita;
+  if (x == null) return null;
+  if (x === 0) return "¡Ya aseguraste tu meta!";
+  if (x < 0) return `Tu meta ya no se alcanza: lo máximo es ${Math.round(m.promedios.maximo * escala / 10) / 10}.`;
+  return `Para tu meta necesitas promediar ${(Math.ceil(x * escala * 10 - 0.001) / 10).toFixed(1)} de ${escala} en lo que falta.`;
 }
 // Rojo si ya venció; amarillo si es hoy o mañana
 export const urgencia = (f) => (dia(f) < clave(new Date()) ? "vencida" : dia(f) <= clave(new Date(Date.now() + 86400000)) ? "pronto" : "");
 // Categorías en orden de árbol; las subcategorías llevan "—" delante
 export const arbol = (cats, padre = null, nivel = 0) => cats.filter((c) => (c.padre_id ?? null) === padre)
   .flatMap((c) => [{ ...c, etiqueta: "— ".repeat(nivel) + c.nombre }, ...arbol(cats, c.id, nivel + 1)]);
+// Funciones extra (Ajustes); las pone App al cargar el usuario
+let funciones = {};
+export const ponerFunciones = (f) => { funciones = f || {}; };
+export const activa = (k) => !!funciones.activas?.includes(k);
+// "90=A, 80=B" -> nombre del nivel para un promedio de 0 a 100
+export const letra = (n) => !activa("letras") || n === null ? null
+  : (funciones.letras || "90=A,80=B,70=C,60=D,0=F").split(",").map((x) => x.split("=")).filter(([, l]) => l)
+    .sort((a, b) => b[0] - a[0]).find(([min]) => n >= Number(min))?.[1].trim();
