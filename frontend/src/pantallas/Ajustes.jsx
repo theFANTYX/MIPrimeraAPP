@@ -75,6 +75,13 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
         })}
       </section>
       <section>
+        <h3>Código de recuperación</h3>
+        <p className="pista">{user.tiene_codigo ? "Si lo perdiste, genera otro; el anterior deja de servir." : "Aún no tienes uno. Genéralo para no perder tu cuenta."}</p>
+        <Form boton="Generar código" onSend={(x) => hacer(async () => setUser(await api("/auth/codigo", x)))}>
+          <input name="password" type="password" placeholder="Tu contraseña" autoComplete="current-password" required />
+        </Form>
+      </section>
+      <section>
         <h3>Borrar cuenta</h3>
         <Form boton="Borrar mi cuenta" onSend={borrar}>
           <input name="password" type="password" placeholder="Tu contraseña" autoComplete="current-password" required />

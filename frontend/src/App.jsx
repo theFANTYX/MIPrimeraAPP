@@ -1,3 +1,4 @@
+import Codigo from "./componentes/Codigo";
 import Tutorial, { usuarioTutorial } from "./componentes/Tutorial";
 import Ayuda from "./componentes/Ayuda";
 import { useEffect, useState } from "react";
@@ -65,6 +66,7 @@ export default function App() {
   const salir = () => hacer(async () => { setPantalla(null); await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
   return (
     <main className={msg === "Cargando…" ? "ocupado" : ""}>
+      {user.codigo && <Codigo codigo={user.codigo} cerrar={() => setUser({ ...user, codigo: null })} />}
       <header className="barra">
         <div className="titulo">
           <h1>{actual?.nombre}</h1>

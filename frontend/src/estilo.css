@@ -201,3 +201,5 @@ a.boton.suave { background: transparent; color: var(--texto); border: 1px solid 
 /* Tutoriales */
 .tutorial { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .55) }
 .tutorial > div { width: min(340px, 100%); background: var(--tarjeta); border-radius: 16px; padding: 20px; text-align: center }
+.codigo { z-index: 60 }
+.clave { font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 700; user-select: all; overflow-wrap: anywhere }

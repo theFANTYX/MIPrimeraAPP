@@ -11,6 +11,7 @@ class User(Base):
     escala: Mapped[int | None]  # promedios sobre 10 o 100
     funciones: Mapped[str | None]  # JSON: funciones extra activas
     tutoriales: Mapped[str | None]  # JSON: tutoriales ya vistos
+    codigo_hash: Mapped[str | None]  # código de recuperación
     google_token: Mapped[str | None]  # cifrado
 
 class CalendarioApp(Base):

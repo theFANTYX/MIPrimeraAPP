@@ -12,7 +12,7 @@ class Base(DeclarativeBase):
 
 def actualizar_tablas():
     """create_all no agrega columnas a tablas que ya existen: se agregan aquí."""
-    nuevas = {"users": {"nombre": "VARCHAR", "escala": "INTEGER", "funciones": "VARCHAR", "tutoriales": "VARCHAR"},
+    nuevas = {"users": {"nombre": "VARCHAR", "escala": "INTEGER", "funciones": "VARCHAR", "tutoriales": "VARCHAR", "codigo_hash": "VARCHAR"},
               "materias": {"semestre_id": "INTEGER", "color": "VARCHAR", "meta": "FLOAT", "tope": "FLOAT", "piso": "FLOAT", "redondeo": "INTEGER", "asistencia": "FLOAT", "asistencia_min": "FLOAT", "mejora": "FLOAT", "recup_max": "FLOAT", "auto_min": "FLOAT"},
               "categorias": {"padre_id": "INTEGER", "quitar": "INTEGER", "mejores": "INTEGER", "minimo": "FLOAT", "tiempo": "VARCHAR", "opcional": "BOOLEAN"},
               "tareas": {"entregada": "BOOLEAN", "tarde": "BOOLEAN", "enlace": "VARCHAR",

@@ -5,14 +5,15 @@ export default function Acceso({ entrar, msg, limpiar }) {
   const [nueva, setNueva] = useState(false);
   const [ver, setVer] = useState(false); // mostrar contraseña
   const [aviso, setAviso] = useState("");
+  const [olvido, setOlvido] = useState(false);
   const cargando = msg === "Cargando…";
-  const cambiar = (v) => { setNueva(v); setAviso(""); limpiar(); };
+  const cambiar = (v) => { setNueva(v); setOlvido(false); setAviso(""); limpiar(); };
   const enviar = (e) => {
     e.preventDefault();
     const { repetir, ...d } = Object.fromEntries(new FormData(e.currentTarget));
-    if (nueva && repetir !== d.password) return setAviso("Las contraseñas no coinciden.");
+    if ((nueva || olvido) && repetir !== d.password) return setAviso("Las contraseñas no coinciden.");
     setAviso("");
-    entrar(nueva ? "/auth/registro" : "/auth/login", d);
+    entrar(olvido ? "/auth/recuperar" : nueva ? "/auth/registro" : "/auth/login", d);
   };
   const clave = (name, texto, auto) => <label>{texto}<input name={name} type={ver ? "text" : "password"} minLength="8" autoComplete={auto} required /></label>;
 
@@ -24,11 +25,13 @@ export default function Acceso({ entrar, msg, limpiar }) {
           <button key={n} type="button" aria-pressed={nueva === v} onClick={() => cambiar(v)}>{n}</button>)}</div>
         {nueva && <label>Nombre de usuario<input name="nombre" maxLength="40" autoComplete="nickname" required /></label>}
         <label>Correo<input name="email" type="email" autoComplete="email" required /></label>
-        {clave("password", "Contraseña", nueva ? "new-password" : "current-password")}
-        {nueva && clave("repetir", "Repite la contraseña", "new-password")}
+        {olvido && <label>Código de recuperación<input name="codigo" required maxLength="40" autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" /></label>}
+        {clave("password", olvido ? "Contraseña nueva" : "Contraseña", nueva || olvido ? "new-password" : "current-password")}
+        {(nueva || olvido) && clave("repetir", "Repite la contraseña", "new-password")}
         <label className="ver"><input type="checkbox" checked={ver} onChange={(e) => setVer(e.target.checked)} /> Mostrar contraseña</label>
         {nueva && <small>Usa al menos 8 caracteres.</small>}
-        <button disabled={cargando}>{cargando ? "Un momento…" : nueva ? "Crear cuenta" : "Entrar"}</button>
+        <button disabled={cargando}>{cargando ? "Un momento…" : olvido ? "Cambiar contraseña" : nueva ? "Crear cuenta" : "Entrar"}</button>
+        {!nueva && <button type="button" className="suave" onClick={() => { setOlvido(!olvido); setAviso(""); limpiar(); }}>{olvido ? "‹ Volver a iniciar sesión" : "Olvidé mi contraseña"}</button>}
         <p role="status">{aviso || (!cargando && msg)}</p>
         {!nueva && msg?.startsWith("No encontramos") && <button type="button" className="suave" onClick={() => cambiar(true)}>Crear cuenta con este correo</button>}
         {nueva && msg?.includes("ya está registrado") && <button type="button" className="suave" onClick={() => cambiar(false)}>Iniciar sesión con este correo</button>}

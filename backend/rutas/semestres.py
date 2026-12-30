@@ -2,7 +2,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
 from esquemas import SemestreIn
-from rutas.auth import Clave, hasher
+from rutas.auth import Clave
+from servicios.seguridad import exigir_clave
 from servicios.cuenta import borrar_semestre
 from modelos.academico import Materia, Semestre
 from modelos.usuario import User
@@ -41,7 +42,6 @@ def borrar(id: int, u: User = Depends(usuario_actual), db=Depends(get_db)):
 @router.post("/{id}/borrar")
 def borrar_con_materias(id: int, d: Clave, u: User = Depends(usuario_actual), db=Depends(get_db)):
     s = mi_semestre(db, u, id)
-    if not hasher.verify(d.password, u.password_hash):
-        raise HTTPException(403, "Contraseña incorrecta")
+    exigir_clave(u, d.password)
     borrar_semestre(db, u, s)
     return {"ok": True}
