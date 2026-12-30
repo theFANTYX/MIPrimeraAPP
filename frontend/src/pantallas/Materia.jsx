@@ -6,10 +6,11 @@ import Categoria from "./Categoria";
 import Resultado, { Barras, diez } from "./Resultado";
 import Llenar, { BotonCalificar, Botones } from "../componentes/Esperado";
 import Cats from "../componentes/OpcionesCategoria";
+import Actividad from "../componentes/Actividad";
 import Barra from "../componentes/Barra";
 import Form from "../componentes/Form";
 import { api } from "../api";
-import { aEscala, color, corta, dia, escala, necesito, num } from "../util";
+import { aEscala, color, corta, escala, necesito, num } from "../util";
 
 // Menú de tres puntitos
 const Menu = ({ children }) => <details className="menu"><summary aria-label="Más opciones">⋮</summary><div>{children}</div></details>;
@@ -26,42 +27,46 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const cambiar = (t, c) => hacer(() => api(`/tareas/${t.id}`, c, "PATCH"));
   const borrar = (ruta, nombre, despues) => confirm(`¿Borrar ${nombre}?`) && hacer(async () => { await api(ruta, null, "DELETE"); despues?.(); });
   const editarMateria = (c) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, ...c }, "PUT"));
-  // Casilla y barra que guardan al soltar
-  const campo = (t, k, tipo) => {
-    const v = k === "fecha" ? dia(t[k]) : t[k] ?? "";
-    return <input key={`${k}${v}`} type={tipo} defaultValue={v} disabled={k === "titulo" && !!t.externo_id} onBlur={(e) => e.target.value !== String(v) && cambiar(t, { [k]: e.target.value || null })} />;
-  };
-  const barra = (t, k, texto, fijo) => {
-    const max = k === "puntos_max" ? Math.max(200, t.puntos_max) : t.puntos_max;
-    return <Barra key={`${t.id}${k}${t[k]}`} value={t[k]} max={max} step={max <= 10 ? 0.1 : 1} label={texto} fijo={fijo}
-      onCommit={(x) => cambiar(t, { [k]: k === "puntos_max" ? x ?? 0 : x })} />;
-  };
   // Categorías en orden, "Sin categoría" hasta abajo
   const grupos = [...m.categorias, { id: null, nombre: "Sin categoría" }];
 
   const t = m.tareas.find((x) => x.id === abierta);
-  if (t) return (
-    <article>
-      <button className="suave" onClick={() => setAbierta(null)}>‹ {m.nombre}</button>
-      <header className="banner ficha" style={{ background: color(m) }}>
-        <h2>{t.titulo}</h2>
-        <strong>{t.calificacion ?? "–"} <small>/ {t.puntos_max}</small></strong>
-        <p>{corta(t.fecha)}{t.tarde ? ", entregada tarde" : ""}</p>
-      </header>
-      {t.enlace && <a className="boton ver-classroom" href={t.enlace} target="_blank" rel="noreferrer">Ver en Classroom</a>}
-      <div className="detalle">
-        <div className="panel ancho">{!t.externo_id && <label>Nombre {campo(t, "titulo", "text")}</label>}{barra(t, "calificacion", "Calificación")}</div>
-        <div className="panel"><label>Categoría <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select></label></div>
-        <div className="panel">{barra(t, "esperada", "Creo que sacaré")}</div>
-        <div className="panel">{barra(t, "puntos_max", "Puntos", !!t.externo_id)}</div>
-        <div className="panel">
-          <label>Fecha {campo(t, "fecha", "date")}</label>
-          <label><input type="checkbox" checked={!!t.entregada} onChange={(e) => cambiar(t, { entregada: e.target.checked })} /> Entregada</label>
-          <label><input type="checkbox" checked={!!t.ignorada} onChange={(e) => cambiar(t, { ignorada: e.target.checked })} /> Ignorar pendiente</label>
-        </div>
-      </div>
-    </article>
-  );
+  if (t) return <Actividad key={JSON.stringify(t)} m={m} t={t} hacer={hacer} volver={() => setAbierta(null)} />;
+
+  if (panel) {
+    const listo = async (accion) => { const ok = await accion; if (ok) setPanel(null); return ok; };
+    return (
+      <article className="pantalla">
+        <button className="suave" onClick={() => setPanel(null)}>‹ {m.nombre}</button>
+        <section>
+          {panel === "nueva" && <>
+            <h3>Nueva actividad</h3>
+            <Form boton="Agregar actividad" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null })))}>
+              <label>Nombre <input name="titulo" required autoFocus /></label>
+              <Barra name="max" value={100} max={200} label="Puntos" required />
+              <label>Fecha <input name="fecha" type="date" /></label>
+              <label>Categoría <select name="cat"><Cats cats={m.categorias} /></select></label>
+            </Form>
+          </>}
+          {panel === "categoria" && <>
+            <h3>Nueva categoría</h3>
+            <Form boton="Agregar categoría" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) })))}>
+              <label>Nombre <input name="nombre" required autoFocus /></label>
+              <Barra name="porcentaje" label="Porcentaje (opcional)" />
+            </Form>
+          </>}
+          {panel === "meta" && <>
+            <h3>{m.meta == null ? "Ponte una primera meta de promedio" : "Tu meta de promedio"}</h3>
+            <p className="pista">Puedes cambiar la meta en cualquier momento.</p>
+            <Barra value={meta} max={escala} step={escala === 10 ? 0.1 : 1} label={`Meta (de ${escala})`} onChange={setMeta} />
+            <button onClick={() => listo(editarMateria({ meta: meta === null ? null : meta * 10 / escala }))}>Guardar meta</button>
+          </>}
+        </section>
+      </article>
+    );
+  }
+  if (pend) return <Pendientes materias={[m]} hacer={hacer} volver={() => setPend(false)} />;
+  if (llenar) return <Llenar materias={[m]} hacer={hacer} {...llenar} volver={() => setLlenar(null)} />;
 
   if (ver === "promedio") {
     // Cuánto le quita cada actividad calificada al promedio

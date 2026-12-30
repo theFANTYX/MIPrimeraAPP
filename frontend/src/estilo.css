@@ -186,3 +186,4 @@ input[type=checkbox]:checked::after { left: 23px }
 .cuerpo li small { display: block; opacity: .75 }
 .cuerpo li small.vencida { color: #e5484d; opacity: 1; font-weight: 600 }
 .cuerpo li small.pronto { color: #c98a00; opacity: 1; font-weight: 600 }
+.guardar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 0; background: var(--fondo) }
