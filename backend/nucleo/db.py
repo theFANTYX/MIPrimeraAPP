@@ -13,7 +13,8 @@ class Base(DeclarativeBase):
 def actualizar_tablas():
     """create_all no agrega columnas a tablas que ya existen: se agregan aquí."""
     nuevas = {"materias": {"semestre_id": "INTEGER", "color": "VARCHAR", "meta": "FLOAT"},
-              "tareas": {"entregada": "BOOLEAN", "tarde": "BOOLEAN", "enlace": "VARCHAR"}}
+              "tareas": {"entregada": "BOOLEAN", "tarde": "BOOLEAN", "enlace": "VARCHAR",
+                         "ignorada": "BOOLEAN"}}
     for tabla, columnas in nuevas.items():
         ya = [c["name"] for c in inspect(engine).get_columns(tabla)]
         with engine.begin() as con:

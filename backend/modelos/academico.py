@@ -41,6 +41,7 @@ class Tarea(Base):
     entregada: Mapped[bool | None]
     tarde: Mapped[bool | None]
     enlace: Mapped[str | None]
+    ignorada: Mapped[bool | None]  # ya no aparece en pendientes
 
 class EventoSync(Base):
     """Cómo quedó cada evento la última vez: así se sabe quién lo cambió."""

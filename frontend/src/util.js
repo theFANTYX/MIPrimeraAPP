@@ -1,4 +1,5 @@
 // Ayudas pequeñas
+export const pendiente = (t) => !t.entregada && !t.ignorada && t.calificacion === null;
 // "" del formulario se guarda como null (sin dato)
 export const num = (v) => (v === "" ? null : Number(v));
 export const clave = (d) => d.toLocaleDateString("en-CA"); // AAAA-MM-DD local

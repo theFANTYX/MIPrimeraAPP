@@ -116,3 +116,19 @@ article .banner > .menu { position: absolute; top: 8px; right: 6px }
 .leyenda i { display: inline-block; width: 12px; height: 12px; margin-right: 6px }
 .colores .elegido { outline: 3px solid var(--texto) }
 @media (prefers-reduced-motion: reduce) { .fiesta { display: none } .marcadores div, .logro, .cargando i { animation: none } }
+/* Inicio: tarjetas grandes, 3 por fila en pantalla completa */
+main:has(.rejilla) { max-width: 1200px }
+@media (min-width: 900px) { .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.tarjeta .banner { min-height: 170px; font-size: 1.5rem }
+.cuerpo { align-self: stretch; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; min-height: 120px }
+.cuerpo ul { flex: 1; min-width: 0; max-height: 160px; overflow-y: auto; list-style: none; margin: 0; padding: 0 }
+.cuerpo li button { background: none; border: 0; margin: 0; padding: 4px 0; color: var(--acento); text-align: left; text-decoration: underline; overflow-wrap: anywhere }
+.cuerpo > strong { margin-left: auto; font-size: 1.8rem; text-align: right }
+.cuerpo > strong small { font-size: .9rem; font-weight: 400 }
+/* Cuánto esperas sacar */
+.esperado { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px }
+.esperado section { flex: 1 1 320px; max-width: 480px; margin: 12px auto; text-align: center; border-top: 8px solid var(--acento); border-radius: 16px }
+.esperado section > strong { font-size: 2.4rem }
+.rango { display: flex; align-items: center; gap: 8px; margin: 12px 0 }
+.rango input { flex: 1; min-width: 0; padding: 0 }
+.esperado > .enlace { font-size: .85rem; opacity: .8 }

@@ -4,6 +4,7 @@ import MenuMateria from "../componentes/MenuMateria";
 import Agenda from "./Agenda";
 import Categoria from "./Categoria";
 import Resultado, { Barras, diez } from "./Resultado";
+import Esperado from "../componentes/Esperado";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
 import { api } from "../api";
@@ -12,8 +13,8 @@ import { color, corta, dia, num } from "../util";
 // Menú de tres puntitos
 const Menu = ({ children }) => <details className="menu"><summary aria-label="Más opciones">⋮</summary><div>{children}</div></details>;
 
-export default function Materia({ m, hacer, semestres, volver }) {
-  const [abierta, setAbierta] = useState(null); // actividad con el detalle visible
+export default function Materia({ m, hacer, semestres, volver, inicial = null }) {
+  const [abierta, setAbierta] = useState(inicial); // actividad con el detalle visible
   const [meta, setMeta] = useState(m.meta ?? "");
   const [ver, setVer] = useState(null); // "promedio" o el id de una categoría
   const [panel, setPanel] = useState(null); // "nueva", "categoria" o "meta"
@@ -45,6 +46,7 @@ export default function Materia({ m, hacer, semestres, volver }) {
               <label>Fecha {campo(t, "fecha", "date")}</label>
               <label><input type="checkbox" checked={!!t.entregada} onChange={(e) => cambiar(t, { entregada: e.target.checked })} /> Entregada{t.tarde ? " (tarde)" : ""}</label>
               {t.enlace && <a href={t.enlace} target="_blank" rel="noreferrer">Abrir actividad</a>}
+        <label><input type="checkbox" checked={!!t.ignorada} onChange={(e) => cambiar(t, { ignorada: e.target.checked })} /> Ignorar pendiente</label>
         <label>Categoría <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select></label>
       </div>
     </article>
@@ -60,12 +62,10 @@ export default function Materia({ m, hacer, semestres, volver }) {
       const parte = m.modo === "igual" ? 1 / pares.length : x.puntos_max / pares.reduce((a, y) => a + y.puntos_max, 0);
       return { x, pierde: (grupo(x).porcentaje * parte * (1 - x.calificacion / x.puntos_max)) / usado * 10 };
     }).filter((f) => f.pierde > 0.01).sort((a, b) => b.pierde - a.pierde).slice(0, 5);
-    const faltan = m.tareas.filter((x) => x.calificacion === null);
     return (
       <Resultado titulo={m.nombre} real={diez(p.real)} esperado={diez(p.esperado)} maximo={diez(p.maximo)} meta={m.meta} volver={() => setVer(null)}>
         <Barras titulo="Las actividades que más te bajan" filas={bajan.map(({ x, pierde }) => ({ id: x.id, nombre: x.titulo, texto: `−${pierde.toFixed(1)}`, nota: x.calificacion / x.puntos_max * 10, ancho: pierde / bajan[0].pierde * 100 }))} />
-        {faltan.length > 0 && <section><h3>¿Cuánto esperas sacar? (vacío cuenta 0)</h3>
-          {faltan.map((x) => <label key={x.id}>{x.titulo} (de {x.puntos_max}) {campo(x, "esperada", "number")}</label>)}</section>}
+        <Esperado materias={[m]} hacer={hacer} />
       </Resultado>
     );
   }
