@@ -7,7 +7,7 @@ const TONOS = ["#1f5c99", "#e0892b", "#2e7d5b", "#7a4fa3", "#c2417a", "#00798c"]
 export default function Categoria({ m, c, hacer, api, volver }) {
   const [nombre, setNombre] = useState(c.nombre);
   const [pct, setPct] = useState(c.porcentaje);
-  const partes = m.categorias.map((x) => (x.id === c.id ? { ...x, nombre, porcentaje: Number(pct) || 0 } : x));
+  const partes = m.categorias.filter((x) => x.padre_id === c.padre_id).map((x) => (x.id === c.id ? { ...x, nombre, porcentaje: Number(pct) || 0 } : x));
   const resto = Math.max(0, 100 - partes.reduce((a, x) => a + x.porcentaje, 0));
   const sueltas = m.tareas.filter((t) => !partes.some((x) => x.id === t.categoria_id && x.porcentaje > 0)).length;
   const todas = [...partes, { id: 0, nombre: sueltas ? `Sin categoría (${sueltas} actividades)` : "Sin asignar", porcentaje: resto }];
@@ -21,7 +21,7 @@ export default function Categoria({ m, c, hacer, api, volver }) {
         {todas.map((x, i) => <p key={x.id} className="leyenda"><i style={{ background: x.id ? TONOS[i % TONOS.length] : "#cbd5e1" }} />{x.nombre}: {x.porcentaje}%</p>)}
         {sueltas > 0 && resto === 0 && <p>Las actividades sin categoría no cuentan: baja algún porcentaje para darles peso.</p>}
         <label>Nombre <input value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
-        <Barra value={c.porcentaje} label="Porcentaje" onChange={setPct} />
+        <Barra value={c.porcentaje} max={c.padre_id ? 100 : m.tope || 100} label="Porcentaje" onChange={setPct} />
         <button onClick={() => hacer(async () => { await api(`/categorias/${c.id}`, { nombre, porcentaje: Number(pct) }, "PUT"); volver(); }, "Guardado")}>Guardar</button>
       </section>
     </article>

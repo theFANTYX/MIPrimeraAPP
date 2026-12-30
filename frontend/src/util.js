@@ -24,3 +24,6 @@ export function necesito(m) {
 }
 // Rojo si ya venció; amarillo si es hoy o mañana
 export const urgencia = (f) => (dia(f) < clave(new Date()) ? "vencida" : dia(f) <= clave(new Date(Date.now() + 86400000)) ? "pronto" : "");
+// Categorías en orden de árbol; las subcategorías llevan "—" delante
+export const arbol = (cats, padre = null, nivel = 0) => cats.filter((c) => (c.padre_id ?? null) === padre)
+  .flatMap((c) => [{ ...c, etiqueta: "— ".repeat(nivel) + c.nombre }, ...arbol(cats, c.id, nivel + 1)]);

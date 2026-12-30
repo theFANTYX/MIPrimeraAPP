@@ -6,11 +6,12 @@ import Categoria from "./Categoria";
 import Resultado, { Barras, diez } from "./Resultado";
 import Llenar, { BotonCalificar, Botones } from "../componentes/Esperado";
 import Cats from "../componentes/OpcionesCategoria";
+import CamposExtra, { datosExtra } from "../componentes/Extra";
 import Actividad from "../componentes/Actividad";
 import Barra from "../componentes/Barra";
 import Form from "../componentes/Form";
 import { api } from "../api";
-import { aEscala, color, corta, escala, necesito, num } from "../util";
+import { aEscala, arbol, color, corta, escala, necesito, num } from "../util";
 
 // Menú de tres puntitos
 const Menu = ({ children }) => <details className="menu"><summary aria-label="Más opciones">⋮</summary><div>{children}</div></details>;
@@ -19,8 +20,9 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const [abierta, setAbierta] = useState(inicial); // actividad con el detalle visible
   const [meta, setMeta] = useState(aEscala(m.meta));
   const [ver, setVer] = useState(null); // "promedio" o el id de una categoría
+  const [extra, setExtra] = useState(null); // {puntos, sobre} si la nueva es especial
   const [panel, setPanel] = useState(null); // "nueva", "categoria" o "meta"
-  const boton = (k, texto) => <button className="suave" onClick={() => setPanel(k)}>{texto}</button>;
+  const boton = (k, texto) => <button className="suave" onClick={() => { setExtra(null); setPanel(k); }}>{texto}</button>;
   const [llenar, setLlenar] = useState(null); // pantalla para esperadas o calificaciones
   const [pend, setPend] = useState(false);
   const p = m.promedios;
@@ -28,7 +30,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const borrar = (ruta, nombre, despues) => confirm(`¿Borrar ${nombre}?`) && hacer(async () => { await api(ruta, null, "DELETE"); despues?.(); });
   const editarMateria = (c) => hacer(() => api(`/materias/${m.id}`, { nombre: m.nombre, modo: m.modo, ...c }, "PUT"));
   // Categorías en orden, "Sin categoría" hasta abajo
-  const grupos = [...m.categorias, { id: null, nombre: "Sin categoría" }];
+  const grupos = [...arbol(m.categorias), { id: null, nombre: "Sin categoría" }];
 
   const t = m.tareas.find((x) => x.id === abierta);
   if (t) return <Actividad key={JSON.stringify(t)} m={m} t={t} hacer={hacer} volver={() => setAbierta(null)} />;
@@ -41,18 +43,21 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         <section>
           {panel === "nueva" && <>
             <h3>Nueva actividad</h3>
-            <Form boton="Agregar actividad" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null })))}>
+            <Form boton="Agregar actividad" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/tareas`, { ...(extra && datosExtra(extra.puntos, extra.sobre)), titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null })))}>
               <label>Nombre <input name="titulo" required autoFocus /></label>
               <Barra name="max" value={100} max={200} label="Puntos" required />
               <label>Fecha <input name="fecha" type="date" /></label>
               <label>Categoría <select name="cat"><Cats cats={m.categorias} /></select></label>
+              <button type="button" className="suave" aria-pressed={!!extra} onClick={() => setExtra(extra ? null : { puntos: 1, sobre: "materia" })}>{extra ? "Quitar actividad especial" : "Actividad especial"}</button>
+              {extra && <CamposExtra m={m} puntos={extra.puntos} sobre={extra.sobre} onChange={(puntos, sobre) => setExtra({ puntos, sobre })} />}
             </Form>
           </>}
           {panel === "categoria" && <>
             <h3>Nueva categoría</h3>
-            <Form boton="Agregar categoría" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje) })))}>
+            <Form boton="Agregar categoría" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/categorias`, { nombre: d.nombre, porcentaje: Number(d.porcentaje), padre_id: num(d.padre) })))}>
+              <label>Dentro de <select name="padre"><option value="">Ninguna (categoría principal)</option>{arbol(m.categorias).map((c) => <option key={c.id} value={c.id}>{c.etiqueta}</option>)}</select></label>
               <label>Nombre <input name="nombre" required autoFocus /></label>
-              <Barra name="porcentaje" label="Porcentaje (opcional)" />
+              <Barra name="porcentaje" max={m.tope || 100} label="Porcentaje (opcional)" />
             </Form>
           </>}
           {panel === "meta" && <>
@@ -69,15 +74,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   if (llenar) return <Llenar materias={[m]} hacer={hacer} {...llenar} volver={() => setLlenar(null)} />;
 
   if (ver === "promedio") {
-    // Cuánto le quita cada actividad calificada al promedio
-    const grupo = (t) => (m.categorias.find((c) => c.id === t.categoria_id && c.porcentaje > 0) ?? { id: null, porcentaje: 100 - m.categorias.reduce((a, c) => a + c.porcentaje, 0) });
-    const con = m.tareas.filter((x) => x.calificacion !== null && x.puntos_max > 0 && grupo(x).porcentaje > 0);
-    const usado = [...new Map(con.map((x) => [grupo(x).id, grupo(x).porcentaje])).values()].reduce((a, b) => a + b, 0);
-    const bajan = con.map((x) => {
-      const pares = con.filter((y) => grupo(y).id === grupo(x).id);
-      const parte = m.modo === "igual" ? 1 / pares.length : x.puntos_max / pares.reduce((a, y) => a + y.puntos_max, 0);
-      return { x, pierde: (grupo(x).porcentaje * parte * (1 - x.calificacion / x.puntos_max)) / usado * escala };
-    }).filter((f) => f.pierde > 0.01).sort((a, b) => b.pierde - a.pierde).slice(0, 5);
+    const bajan = p.bajan.map((b) => ({ x: m.tareas.find((x) => x.id === b.id), pierde: b.pierde * escala / 100 }));
     return (
       <Resultado titulo={m.nombre} real={diez(p.real)} esperado={diez(p.esperado)} maximo={diez(p.maximo)} meta={aEscala(m.meta)} volver={() => setVer(null)}>
         <Barras titulo="Las actividades que más te bajan" filas={bajan.map(({ x, pierde }) => ({ id: x.id, nombre: x.titulo, texto: `−${pierde.toFixed(1)}`, nota: x.calificacion / x.puntos_max * 10, ancho: pierde / bajan[0].pierde * 100 }))} />
@@ -112,13 +109,13 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
         if (c.id === null && !tareas.length) return null;
         return <section key={c.id ?? "sin"}>
-          <div className="encabezado"><h3>{c.nombre} {c.porcentaje > 0 && <small>{c.porcentaje}%</small>}</h3>
+          <div className="encabezado"><h3>{c.etiqueta ?? c.nombre} {c.porcentaje > 0 && <small>{c.porcentaje}%</small>}</h3>
             {c.id !== null && <Menu><button onClick={() => setVer(c.id)}>Editar categoría</button><button className="suave" onClick={() => borrar(`/categorias/${c.id}`, c.nombre)}>Borrar categoría</button></Menu>}</div>
           {!tareas.length && <p>Sin actividades.</p>}
           {tareas.map((t) => <div key={t.id} className="actividad">
             <div className="fila">
               <button className="renglon" onClick={() => setAbierta(t.id)}>
-                <span>{t.titulo}</span><span>{t.calificacion ?? "–"} / {t.puntos_max}</span><small>{corta(t.fecha)}</small>
+                <span>{t.titulo}{t.extra_puntos !== null && ` (★ +${t.extra_puntos} extra)`}</span><span>{t.calificacion ?? "–"} / {t.puntos_max}</span><small>{corta(t.fecha)}</small>
               </button>
               <Menu>
                 <label>Mover a <select value={t.categoria_id ?? ""} onChange={(e) => cambiar(t, { categoria_id: num(e.target.value) })}><Cats cats={m.categorias} /></select></label>

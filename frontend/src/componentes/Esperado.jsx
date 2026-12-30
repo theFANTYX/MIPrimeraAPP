@@ -3,7 +3,7 @@ import { useState } from "react";
 import Barra from "./Barra";
 import { api } from "../api";
 
-const sinNota = (materias) => materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
+const sinNota = (materias) => materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre, tope: (m.tope || 100) / 100 })))
   .filter((t) => t.calificacion === null);
 
 export function BotonCalificar({ materias, abrir }) {
@@ -44,7 +44,7 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
         <h3>{esperada ? "¿Cuánto esperas sacar?" : "¿Cuánto sacaste?"}</h3>
         {t ? <>
           <p><b>{t.titulo}</b><br />{t.materia}</p>
-          <Barra key={t.id} value={max} max={max} step={max <= 10 ? 0.1 : 1} label={`de ${max}`} onChange={setValor} />
+          <Barra key={t.id} value={max} max={Math.round(max * t.tope * 100) / 100} step={max <= 10 ? 0.1 : 1} label={`de ${max}`} onChange={setValor} />
           {sig && <p><small>Sigue: {sig.titulo} ({sig.materia})</small></p>}
           <button className="suave" onClick={avanzar}>Omitir</button>
           <button onClick={guardar}>{sig ? "Siguiente" : "Guardar y terminar"}</button>

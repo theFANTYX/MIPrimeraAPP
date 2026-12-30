@@ -19,6 +19,7 @@ class Materia(Base):
     semestre_id: Mapped[int | None]
     color: Mapped[str | None]
     meta: Mapped[float | None]
+    tope: Mapped[float | None]  # calificación máxima en % (110, etc.)
 
 class MateriaBorrada(Base):
     """Materia de Classroom que borraste (solo el nombre, sin actividades)."""
@@ -34,6 +35,7 @@ class Categoria(Base):
     materia_id: Mapped[int] = mapped_column(ForeignKey("materias.id"), index=True)
     nombre: Mapped[str]
     porcentaje: Mapped[float]
+    padre_id: Mapped[int | None]  # subcategoría: % dentro de la de arriba
 
 class Tarea(Base):
     __tablename__ = "tareas"
@@ -49,6 +51,10 @@ class Tarea(Base):
     entregada: Mapped[bool | None]
     tarde: Mapped[bool | None]
     enlace: Mapped[str | None]
+    # Actividad especial (puntos extra): sin destino = a toda la materia
+    extra_puntos: Mapped[float | None]
+    extra_tarea_id: Mapped[int | None]
+    extra_categoria_id: Mapped[int | None]
     ignorada: Mapped[bool | None]  # ya no aparece en pendientes
 
 class EventoSync(Base):

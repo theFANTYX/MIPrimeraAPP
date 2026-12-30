@@ -28,6 +28,8 @@ def editar_materia(id: int, d: MateriaIn, u: User = Depends(usuario_actual), db=
     m.modo = d.modo
     if "meta" in d.model_fields_set:
         m.meta = d.meta
+    if d.tope:
+        m.tope = d.tope
     if d.color:
         m.color = d.color
     if d.semestre_id:  # mover a otro semestre

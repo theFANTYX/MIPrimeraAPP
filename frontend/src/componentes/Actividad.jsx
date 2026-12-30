@@ -1,13 +1,15 @@
 // Detalle de una actividad: nada se guarda hasta tocar "Aceptar cambios"
 import { useState } from "react";
 import Barra from "./Barra";
+import CamposExtra, { datosExtra, destino } from "./Extra";
 import Cats from "./OpcionesCategoria";
 import { api } from "../api";
 import { color, corta, dia, num } from "../util";
 
 export default function Actividad({ m, t, hacer, volver }) {
   const inicial = { titulo: t.titulo, calificacion: t.calificacion, esperada: t.esperada, puntos_max: t.puntos_max,
-    categoria_id: t.categoria_id, fecha: dia(t.fecha) || null, entregada: !!t.entregada, ignorada: !!t.ignorada };
+    categoria_id: t.categoria_id, fecha: dia(t.fecha) || null, entregada: !!t.entregada, ignorada: !!t.ignorada,
+    extra_puntos: t.extra_puntos, extra_tarea_id: t.extra_tarea_id, extra_categoria_id: t.extra_categoria_id };
   const [d, setD] = useState(inicial);
   const [vuelta, setVuelta] = useState({}); // reinicia una barra
   const cambios = Object.fromEntries(Object.entries(d).filter(([k, v]) => v !== inicial[k]));
@@ -15,9 +17,18 @@ export default function Actividad({ m, t, hacer, volver }) {
   const poner = (k, v) => setD((a) => ({ ...a, [k]: v }));
   const vaciar = (k) => { poner(k, null); setVuelta((a) => ({ ...a, [k]: (a[k] ?? 0) + 1 })); };
   const barra = (k, texto, fijo) => {
-    const max = k === "puntos_max" ? Math.max(200, t.puntos_max) : d.puntos_max;
+    const max = k === "puntos_max" ? Math.max(200, t.puntos_max) : Math.round(d.puntos_max * tope * 100) / 100;
     return <Barra key={`${k}${vuelta[k] ?? 0}`} value={d[k]} max={max} step={max <= 10 ? 0.1 : 1} label={texto} fijo={fijo}
       onChange={(v) => poner(k, k === "puntos_max" ? v ?? 0 : v)} />;
+  };
+  const [convertir, setConvertir] = useState(null); // {puntos, sobre} mientras se elige
+  const especial = t.extra_puntos !== null;
+  const tope = (m.tope || 100) / 100;
+  const patch = (datos) => hacer(() => api(`/tareas/${t.id}`, datos, "PATCH"), "Guardado");
+  const aNormal = () => confirm(`¿Convertir "${t.titulo}" en actividad normal?`) && patch(datosExtra(null, "materia"));
+  const aEspecial = () => {
+    const { puntos, sobre } = convertir;
+    if (confirm(`"${t.titulo}" dará ${puntos} puntos extra y ya no contará como actividad normal. ¿Confirmar?`)) patch(datosExtra(puntos, sobre));
   };
   const guardar = () => hacer(() => api(`/tareas/${t.id}`, cambios, "PATCH"), "Guardado");
   const casilla = (k, texto) => <label><input type="checkbox" checked={d[k]} onChange={(e) => poner(k, e.target.checked)} /> {texto}</label>;
@@ -32,6 +43,10 @@ export default function Actividad({ m, t, hacer, volver }) {
       </header>
       {t.enlace && <a className="boton ver-classroom" href={t.enlace} target="_blank" rel="noreferrer">Ver en Classroom</a>}
       <div className="detalle">
+        {especial && <div className="panel ancho">
+          <h3>Actividad especial: punto extra</h3>
+          <CamposExtra m={m} propia={t.id} puntos={d.extra_puntos} sobre={destino(d)} onChange={(p, s) => setD((a) => ({ ...a, ...datosExtra(p, s) }))} />
+        </div>}
         <div className="panel ancho">
           {!t.externo_id && <label>Nombre <input value={d.titulo} onChange={(e) => poner("titulo", e.target.value)} /></label>}
           {barra("calificacion", "Calificación")}
@@ -49,6 +64,12 @@ export default function Actividad({ m, t, hacer, volver }) {
           {casilla("ignorada", "Ignorar pendiente")}
         </div>
       </div>
+      {convertir ? <div className="panel">
+        <CamposExtra m={m} propia={t.id} puntos={convertir.puntos} sobre={convertir.sobre} onChange={(puntos, sobre) => setConvertir({ puntos, sobre })} />
+        <button className="suave" onClick={() => setConvertir(null)}>Cancelar</button>
+        <button disabled={!convertir.puntos} onClick={aEspecial}>Continuar</button>
+      </div> : <button className="enlace" disabled={hay} onClick={() => (especial ? aNormal() : setConvertir({ puntos: 1, sobre: "materia" }))}>
+        {especial ? "Convertir en actividad normal" : "Convertir en actividad especial"}</button>}
       <div className="guardar">
         <button className="suave" disabled={!hay} onClick={() => { setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>
         <button disabled={!hay || !d.titulo.trim()} onClick={guardar}>Aceptar cambios</button>

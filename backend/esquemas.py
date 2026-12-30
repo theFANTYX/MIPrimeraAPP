@@ -15,10 +15,12 @@ class MateriaIn(Base):
     color: str | None = Field(None, pattern="^#[0-9a-fA-F]{6}$")
     nombre: str = Field(min_length=1)
     modo: Literal["puntos", "igual"] = "puntos"
+    tope: float | None = Field(None, ge=100, le=200)
 
 class CategoriaIn(Base):
     nombre: str = Field(min_length=1)
-    porcentaje: float = Field(0, ge=0, le=100)  # 0 = cuenta como "sin categoría"
+    padre_id: int | None = None
+    porcentaje: float = Field(0, ge=0, le=200)  # 0 = cuenta como "sin categoría"
 
 class TareaIn(Base):
     titulo: str = Field(min_length=1)
@@ -29,6 +31,9 @@ class TareaIn(Base):
     fecha: date | None = None
     entregada: bool | None = None
     ignorada: bool | None = None
+    extra_puntos: float | None = Field(None, ge=0, le=1000)
+    extra_tarea_id: int | None = None
+    extra_categoria_id: int | None = None
     enlace: str | None = Field(None, pattern=r"^(https?://.*)?$")
 
 class TareaCambios(TareaIn):
