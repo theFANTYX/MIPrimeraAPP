@@ -1,4 +1,5 @@
 // Detalle de una actividad: nada se guarda hasta tocar "Aceptar cambios"
+import Tutorial from "./Tutorial";
 import Ayuda from "./Ayuda";
 import { useState } from "react";
 import Barra from "./Barra";
@@ -47,6 +48,7 @@ export default function Actividad({ m, t, hacer, volver }) {
       {t.enlace && <a className="boton ver-classroom" href={t.enlace} target="_blank" rel="noreferrer">Ver en Classroom</a>}
       <p className="pista">Nada se guarda hasta tocar “Aceptar cambios”. <Ayuda titulo="Calificación y esperada">
         <p><b>Calificación</b>: la que ya te dieron.</p><p><b>Creo que sacaré</b>: solo sirve para el promedio esperado.</p><p>Consejo: si aún no te califican, déjala vacía; no cuenta como cero.</p></Ayuda></p>
+      <Tutorial id="actividad" />
       <div className="detalle">
         {especial && <div className="panel ancho">
           <h3>Actividad especial: punto extra</h3>

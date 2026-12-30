@@ -29,6 +29,7 @@ class Funciones(BaseModel):
     letras: str = Field("", max_length=300)
 
 class Perfil(BaseModel):
+    tutoriales: dict[Literal["inicio", "materia", "actividad", "calendario"], bool] | None = None
     funciones: Funciones | None = None
     nombre: str | None = Field(None, min_length=1, max_length=40)
     escala: Literal[10, 100] | None = None
@@ -37,7 +38,7 @@ class Clave(BaseModel):
     password: str = Field(max_length=128)
 
 def info(u: User):
-    return {"email": u.email, "nombre": u.nombre, "escala": u.escala or 10, "funciones": json.loads(u.funciones or "{}"), "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
+    return {"email": u.email, "nombre": u.nombre, "escala": u.escala or 10, "tutoriales": json.loads(u.tutoriales or "{}"), "funciones": json.loads(u.funciones or "{}"), "classroom": bool(u.google_token), "classroom_activo": bool(GOOGLE_ID)}
 
 @router.post("/registro")
 def registro(d: Datos, request: Request, db=Depends(get_db)):
@@ -79,6 +80,8 @@ def yo(u: User = Depends(usuario_actual)):
 def cambiar_perfil(d: Perfil, u: User = Depends(usuario_actual), db=Depends(get_db)):
     if d.nombre:
         u.nombre = d.nombre.strip() or None
+    if d.tutoriales is not None:
+        u.tutoriales = json.dumps(d.tutoriales)
     if d.funciones:
         u.funciones = d.funciones.model_dump_json()
     if d.escala:

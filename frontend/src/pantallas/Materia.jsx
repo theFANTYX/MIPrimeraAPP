@@ -1,4 +1,5 @@
 // Una materia: actividades agrupadas por categoría, detalle y ajustes
+import Tutorial from "../componentes/Tutorial";
 import Ayuda from "../componentes/Ayuda";
 import { useState } from "react";
 import MenuMateria from "../componentes/MenuMateria";
@@ -114,6 +115,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         </div>
       </div>
       {necesito(m) && <p className="necesito">{necesito(m)}</p>}
+      <Tutorial id="materia" />
       <Desglose m={m} />
       <p className="pista">Toca una actividad para calificarla o editarla. <Ayuda titulo="Categorías y promedio">
         <p>Las categorías son las partes de tu calificación (exámenes, tareas…) y su porcentaje es cuánto valen.</p><p>Una categoría sin calificaciones todavía no baja tu promedio.</p><p>Consejo: copia los porcentajes tal como los dio tu profesor.</p></Ayuda></p>

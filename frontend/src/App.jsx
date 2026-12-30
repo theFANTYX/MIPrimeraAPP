@@ -1,3 +1,4 @@
+import Tutorial, { usuarioTutorial } from "./componentes/Tutorial";
 import Ayuda from "./componentes/Ayuda";
 import { useEffect, useState } from "react";
 import { api } from "./api";
@@ -22,6 +23,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [revisando, setRevisando] = useState(true); // ¿ya hay sesión?
   ponerEscala(user?.escala);
+  usuarioTutorial(user);
   ponerFunciones(user?.funciones);
   const [materias, setMaterias] = useState([]);
   const [importando, setImportando] = useState(false);
@@ -101,9 +103,10 @@ export default function App() {
           : pantalla === "calificar" ? <Llenar materias={delSemestre} campo="calificacion" hacer={hacer} volver={cerrar} />
           : pantalla === "cambios" ? <Cambios lista={porRevisar} hacer={hacer} volver={cerrar} />
           : <>
+        {pestana === "materias" && !materia && <Tutorial id="inicio" />}
         <nav>{[["materias", "Materias"], ["calendario", "Calendario"]].map(([k, n]) =>
           <button key={k} className={pestana === k ? "activa" : "suave"} onClick={() => { setPestana(k); setAbierta(null); setVerPromedios(false); setCreando(false); }}>{n}</button>)}</nav>
-        {pestana === "calendario" ? <Calendario todas={materias} semestres={semestres} semestre={actual?.id} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} />
+        {pestana === "calendario" ? <><Tutorial id="calendario" /><Calendario todas={materias} semestres={semestres} semestre={actual?.id} materias={delSemestre} conectado={user.classroom} hacer={hacer} api={api} /></>
           : verPromedios ? <Promedios nombre={actual?.nombre} materias={delSemestre} hacer={hacer} volver={() => setVerPromedios(false)} />
           : creando ? <NuevaMateria semestre={actual?.id} hacer={hacer} api={api} volver={() => setCreando(false)} />
           : materia ? <Materia key={materia.id} inicial={tarea} m={materia} hacer={hacer} semestres={semestres} volver={() => setAbierta(null)} />

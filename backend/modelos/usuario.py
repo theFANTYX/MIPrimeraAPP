@@ -10,6 +10,7 @@ class User(Base):
     nombre: Mapped[str | None]  # como quiere que le digan (se puede repetir)
     escala: Mapped[int | None]  # promedios sobre 10 o 100
     funciones: Mapped[str | None]  # JSON: funciones extra activas
+    tutoriales: Mapped[str | None]  # JSON: tutoriales ya vistos
     google_token: Mapped[str | None]  # cifrado
 
 class CalendarioApp(Base):

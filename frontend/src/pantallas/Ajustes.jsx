@@ -1,4 +1,5 @@
 // Ajustes: tema, nombre de usuario y borrar cuenta
+import { AjustesTutoriales } from "../componentes/Tutorial";
 import Ayuda from "../componentes/Ayuda";
 import { useEffect, useRef, useState } from "react";
 import { Interruptores } from "../componentes/Reglas";
@@ -79,6 +80,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
           <input name="password" type="password" placeholder="Tu contraseña" autoComplete="current-password" required />
         </Form>
       </section>
+      <AjustesTutoriales />
       </>}
     </article>
   );
