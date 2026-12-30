@@ -1,8 +1,8 @@
 /* Apariencia de toda la app. Cambia los colores aquí. */
 :root { color-scheme: light dark; --fondo: #eef1f4; --tarjeta: #fff; --texto: #1b2430; --borde: #d5dbe3; --acento: #1f5c99 }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { --fondo: #131820; --tarjeta: #1d2530; --texto: #e8edf3; --borde: #35404f; --acento: #3d7fc4 } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { --fondo: #2b2f36; --tarjeta: #383d47; --texto: #f0f3f7; --borde: #565e6c; --acento: #3b8ff5 } }
 :root[data-tema="claro"] { color-scheme: light }
-:root[data-tema="oscuro"] { color-scheme: dark; --fondo: #131820; --tarjeta: #1d2530; --texto: #e8edf3; --borde: #35404f; --acento: #3d7fc4 }
+:root[data-tema="oscuro"] { color-scheme: dark; --fondo: #2b2f36; --tarjeta: #383d47; --texto: #f0f3f7; --borde: #565e6c; --acento: #3b8ff5 }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--fondo); color: var(--texto); font-family: system-ui, sans-serif }
 main { max-width: 900px; margin: auto; padding: 16px }
@@ -151,3 +151,8 @@ main:has(.rejilla) { max-width: 1200px }
 .pestanas button[aria-pressed="true"] { border-bottom-color: var(--acento); color: var(--acento); font-weight: 700 }
 .acceso .ver { display: flex; align-items: center; gap: 6px; font-size: .9rem }
 .acceso .ver input { padding: 0 }
+.final { display: flex; gap: 6px; margin-left: auto }
+.final button { margin: 0 }
+/* Enlaces más claros en modo oscuro para que se lean */
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) a:not(.boton) { color: #93c5ff } }
+:root[data-tema="oscuro"] a:not(.boton) { color: #93c5ff }

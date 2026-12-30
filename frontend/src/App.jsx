@@ -4,6 +4,7 @@ import { color, pendiente } from "./util";
 import Form from "./componentes/Form";
 import Importador from "./pantallas/Importador";
 import Acceso from "./pantallas/Acceso";
+import Llenar, { BotonCalificar } from "./componentes/Esperado";
 import Ajustes from "./pantallas/Ajustes";
 import Cambios from "./pantallas/Cambios";
 import Promedios from "./pantallas/Promedios";
@@ -39,7 +40,7 @@ export default function App() {
   const [creando, setCreando] = useState(false);
   const [tarea, setTarea] = useState(null); // actividad abierta desde una tarjeta
   const abrir = (m, t = null) => { setTarea(t); setAbierta(m); };
-  const [pantalla, setPantalla] = useState(null); // "pendientes", "cambios" o "ajustes"
+  const [pantalla, setPantalla] = useState(null); // "pendientes", "calificar", "cambios" o "ajustes"
   const cerrar = () => setPantalla(null);
   const porRevisar = cambios.filter((c) => c.semestre_id === actual?.id);
   const materia = delSemestre.find((m) => m.id === abierta);
@@ -90,6 +91,7 @@ export default function App() {
         {importando ? <Importador key={actual?.id} semestre={actual?.id} hacer={hacer} cerrar={() => setImportando(false)} />
           : pantalla === "ajustes" ? <Ajustes user={user} setUser={setUser} hacer={hacer} volver={cerrar} salir={salir} />
           : pantalla === "pendientes" ? <Pendientes materias={delSemestre} hacer={hacer} volver={cerrar} />
+          : pantalla === "calificar" ? <Llenar materias={delSemestre} campo="calificacion" hacer={hacer} volver={cerrar} />
           : pantalla === "cambios" ? <Cambios lista={porRevisar} hacer={hacer} volver={cerrar} />
           : <>
         <nav>{[["materias", "Materias"], ["calendario", "Calendario"]].map(([k, n]) =>
@@ -102,6 +104,7 @@ export default function App() {
               <div className="acciones">
                 {porRevisar.length > 0 && <button className="suave" onClick={() => setPantalla("cambios")}>Revisar cambios ({porRevisar.length})</button>}
                 <BotonPendientes materias={delSemestre} abrir={() => setPantalla("pendientes")} />
+                <BotonCalificar materias={delSemestre} abrir={() => setPantalla("calificar")} />
               </div>
               <div className="derecha">
                 <button onClick={() => setVerPromedios(true)}>Calcular promedios generales</button>

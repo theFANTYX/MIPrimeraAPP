@@ -5,6 +5,10 @@ import { api } from "../api";
 const sinNota = (materias) => materias.flatMap((m) => m.tareas.map((t) => ({ ...t, materia: m.nombre })))
   .filter((t) => t.calificacion === null);
 
+export function BotonCalificar({ materias, abrir }) {
+  return <button disabled={!sinNota(materias).length} onClick={abrir}>Calificar</button>;
+}
+
 export function Botones({ materias, abrir }) {
   const lista = sinNota(materias);
   if (!lista.length) return null;

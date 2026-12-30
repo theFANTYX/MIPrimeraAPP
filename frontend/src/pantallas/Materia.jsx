@@ -4,7 +4,7 @@ import MenuMateria from "../componentes/MenuMateria";
 import Pendientes, { BotonPendientes } from "./Agenda";
 import Categoria from "./Categoria";
 import Resultado, { Barras, diez } from "./Resultado";
-import Llenar, { Botones } from "../componentes/Esperado";
+import Llenar, { BotonCalificar, Botones } from "../componentes/Esperado";
 import Cats from "../componentes/OpcionesCategoria";
 import Form from "../componentes/Form";
 import { api } from "../api";
@@ -88,8 +88,11 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
         {boton("nueva", "+ Actividad")}
         {boton("categoria", "+ Categoría")}
         <BotonPendientes materias={[m]} abrir={() => setPend(true)} />
-        <button className="suave" onClick={() => setVer("promedio")}>Calcular promedio</button>
         {boton("meta", m.meta != null ? `Meta: ${m.meta}` : "Meta")}
+        <div className="final">
+          <BotonCalificar materias={[m]} abrir={() => setLlenar({ campo: "calificacion" })} />
+          <button onClick={() => setVer("promedio")}>Calcular promedio</button>
+        </div>
       </div>
       {panel === "nueva" && <div className="panel">
       <Form boton="Agregar actividad" onSend={(d) => hacer(() => api(`/materias/${m.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null }))}>

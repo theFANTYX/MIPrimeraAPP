@@ -60,6 +60,8 @@ def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=D
         cid = c["id_externo"]
         if cid in ya or cid not in d.elecciones:
             continue
+        if b := db.get(MateriaBorrada, (u.id, cid)):
+            db.delete(b)  # se vuelve a crear
         if d.elecciones[cid]:
             m = mia(db, u, d.elecciones[cid])
             if m.classroom_id:
@@ -67,8 +69,6 @@ def importar_materias(d: ElegirMaterias, u: User = Depends(usuario_actual), db=D
         else:
             m = Materia(user_id=u.id, semestre_id=d.semestre_id)
             db.add(m)
-        if b := db.get(MateriaBorrada, (u.id, cid)):
-            db.delete(b)  # se volvió a crear
         m.nombre, m.classroom_id = c["nombre"], cid  # el nombre lo manda Classroom
         db.flush()
         # Copia las categorías de Classroom que falten (sin pasar de 100%)
