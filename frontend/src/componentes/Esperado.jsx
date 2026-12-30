@@ -1,5 +1,5 @@
 // Pantalla para llenar, una por una, calificaciones esperadas o reales
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Barra from "./Barra";
 import { api } from "../api";
 
@@ -32,10 +32,14 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
 
   const max = t?.puntos_max;
   const v = valor ?? max;
+  // las respuestas se juntan y se guardan una sola vez al salir de la pantalla
+  const respuestas = useRef({});
+  useEffect(() => () => {
+    const r = Object.entries(respuestas.current);
+    if (r.length) hacer(async () => { for (const [id, v] of r) await api(`/tareas/${id}`, { [campo]: v }, "PATCH"); }, "Guardado");
+  }, []);
   const avanzar = () => { setCola((c) => c.filter((id) => id !== t.id)); setValor(null); };
-  const guardar = async () => {
-    if (await hacer(() => api(`/tareas/${t.id}`, { [campo]: v }, "PATCH"))) avanzar();
-  };
+  const guardar = () => { respuestas.current[t.id] = v; if (sig) avanzar(); else volver(); };
 
   return (
     <article className="esperado">

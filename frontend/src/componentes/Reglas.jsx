@@ -18,6 +18,7 @@ const LISTA = [
   ["mejora", "Bono por mejora", "Puntos si tu última nota supera a la primera."],
   ["automin", "Mínimo automático", "Ninguna calificación baja de cierto porcentaje."],
   ["asistencia", "Asistencia como requisito", "Avisa si no cumples la asistencia mínima."],
+  ["puntos", "Puntos distintos de 10 y 100", "Actividades que valen 20, 50, 200…"],
   ["letras", "Letras o niveles", "Muestra tu promedio como letra o nivel."],
 ];
 

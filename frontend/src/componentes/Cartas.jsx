@@ -10,10 +10,11 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
   const item = items[i];
   if (!item) return null;
 
+  const respuestas = () => hechas.current.filter((x) => x !== undefined);
   // avanza a la siguiente carta, guardando la respuesta si la hay
   const elegir = (valor) => {
-    if (valor !== undefined) hechas.current.push(valor);
-    if (i + 1 >= items.length) alTerminar(hechas.current);
+    hechas.current[i] = valor; // una respuesta por carta: se puede regresar y cambiarla
+    if (i + 1 >= items.length) alTerminar(respuestas());
     else setI(i + 1);
   };
   const responder = (lado) => {
@@ -48,7 +49,8 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
         <button className="suave" onClick={() => responder("arriba")}>↑ {acciones.arriba.texto}</button>
         <button onClick={() => responder("der")}>{acciones.der.texto} →</button>
       </div>}
-      {!sinGuardar && <button className="suave" onClick={() => (hechas.current.length ? alTerminar(hechas.current) : cancelar())}>Guardar y cerrar</button>}
+      {i > 0 && <button className="suave" onClick={() => setI(i - 1)}>‹ Anterior</button>}
+      {!sinGuardar && <button className="suave" onClick={() => (respuestas().length ? alTerminar(respuestas()) : cancelar())}>Guardar y cerrar</button>}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import Cats from "../componentes/OpcionesCategoria";
 import CamposExtra, { datosExtra } from "../componentes/Extra";
 import { Desglose, ReglasMateria } from "../componentes/Reglas";
 import Actividad from "../componentes/Actividad";
+import PuntosMax from "../componentes/PuntosMax";
 import Barra from "../componentes/Barra";
 import Form from "../componentes/Form";
 import { api } from "../api";
@@ -46,7 +47,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
             <h3>Nueva actividad</h3>
             <Form boton="Agregar actividad" onSend={(d) => listo(hacer(() => api(`/materias/${m.id}/tareas`, { ...(extra && datosExtra(extra.puntos, extra.sobre)), titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: d.fecha || null })))}>
               <label>Nombre <input name="titulo" required autoFocus /></label>
-              <Barra name="max" value={100} max={200} label="Puntos" required />
+              <PuntosMax name="max" />
               <label>Fecha <input name="fecha" type="date" /></label>
               <label>Categoría <select name="cat"><Cats cats={m.categorias} /></select></label>
               <button type="button" className="suave" hidden={!activa("extra")} aria-pressed={!!extra} onClick={() => setExtra(extra ? null : { puntos: 1, sobre: "materia" })}>{extra ? "Quitar actividad especial" : "Actividad especial"}</button>

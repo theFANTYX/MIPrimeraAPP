@@ -59,7 +59,7 @@ export default function App() {
   };
   if (revisando) return <Cargando />;
   if (!user) return <Acceso msg={msg} limpiar={() => setMsg("")} entrar={(ruta, d) => hacer(async () => entrar(await api(ruta, d)))} />;
-  const salir = () => hacer(async () => { await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
+  const salir = () => hacer(async () => { setPantalla(null); await api("/auth/logout", null, "POST"); setUser(null); setMaterias([]); setSemestres([]); setElegido(null); setImportando(false); setAbierta(null); setPestana("materias"); setPantalla(null); });
   return (
     <main className={msg === "Cargando…" ? "ocupado" : ""}>
       <header className="barra">

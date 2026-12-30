@@ -1,6 +1,7 @@
 // Detalle de una actividad: nada se guarda hasta tocar "Aceptar cambios"
 import { useState } from "react";
 import Barra from "./Barra";
+import PuntosMax from "./PuntosMax";
 import CamposExtra, { datosExtra, destino } from "./Extra";
 import Cats from "./OpcionesCategoria";
 import { api } from "../api";
@@ -17,9 +18,9 @@ export default function Actividad({ m, t, hacer, volver }) {
   const poner = (k, v) => setD((a) => ({ ...a, [k]: v }));
   const vaciar = (k) => { poner(k, null); setVuelta((a) => ({ ...a, [k]: (a[k] ?? 0) + 1 })); };
   const barra = (k, texto, fijo) => {
-    const max = k === "puntos_max" ? Math.max(200, t.puntos_max) : Math.round(d.puntos_max * tope * 100) / 100;
-    return <Barra key={`${k}${vuelta[k] ?? 0}`} value={d[k]} max={max} step={max <= 10 ? 0.1 : 1} label={texto} fijo={fijo}
-      onChange={(v) => poner(k, k === "puntos_max" ? v ?? 0 : v)} />;
+    const max = Math.round(d.puntos_max * tope * 100) / 100;
+    return <Barra key={`${k}${vuelta[k] ?? 0}`} value={d[k]} max={max} step={max <= 20 ? 0.1 : 1} label={texto} fijo={fijo}
+      onChange={(v) => poner(k, v)} />;
   };
   const [convertir, setConvertir] = useState(null); // {puntos, sobre} mientras se elige
   const especial = t.extra_puntos !== null;
@@ -58,7 +59,7 @@ export default function Actividad({ m, t, hacer, volver }) {
           {barra("esperada", "Creo que sacaré")}
           <button className="suave" disabled={d.esperada === null} onClick={() => vaciar("esperada")}>Dejar vacío</button>
         </div>
-        <div className="panel">{barra("puntos_max", "Puntos", !!t.externo_id)}</div>
+        <div className="panel"><PuntosMax key={vuelta.puntos_max ?? 0} value={d.puntos_max} fijo={!!t.externo_id} onChange={(v) => poner("puntos_max", v)} /></div>
         <div className="panel">
           <label>Fecha <input type="date" value={d.fecha ?? ""} onChange={(e) => poner("fecha", e.target.value || null)} /></label>
           {casilla("entregada", "Entregada")}
