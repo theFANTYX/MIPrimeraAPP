@@ -36,6 +36,7 @@ export default function Actividad({ m, t, hacer, volver }) {
   };
   const numero = (k, texto) => <label>{texto} <input type="number" min="0" step="any" value={d[k] ?? ""} onChange={(e) => poner(k, e.target.value === "" ? null : Number(e.target.value))} /></label>;
   const guardar = () => hacer(() => api(`/tareas/${t.id}`, cambios, "PATCH"), "Guardado");
+  const guardarYSalir = async () => (await guardar()) && volver(); // si falla, te quedas y no pierdes nada
   const casilla = (k, texto) => <label><input type="checkbox" checked={d[k]} onChange={(e) => poner(k, e.target.checked)} /> {texto}</label>;
 
   return (
@@ -88,7 +89,7 @@ export default function Actividad({ m, t, hacer, volver }) {
         {especial ? "Convertir en actividad normal" : "Convertir en actividad especial"}</button>}
       <div className="guardar">
         <button className="suave" disabled={!hay} onClick={async () => { if (!(await confirmar("¿Descartar los cambios?"))) return; setD(inicial); setVuelta((a) => Object.fromEntries(Object.keys(inicial).map((k) => [k, (a[k] ?? 0) + 1]))); }}>Descartar</button>
-        <button disabled={!hay || !d.titulo.trim()} onClick={guardar}>Aceptar cambios</button>
+        <button disabled={!hay || !d.titulo.trim()} onClick={guardarYSalir}>Aceptar cambios</button>
       </div>
     </article>
   );

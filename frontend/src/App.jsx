@@ -5,7 +5,7 @@ import { confirmar } from "./dialogos";
 import Codigo from "./componentes/Codigo";
 import Tutorial, { usuarioTutorial } from "./componentes/Tutorial";
 import Ayuda from "./componentes/Ayuda";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { color, corta, pendiente, ponerEscala, ponerFunciones, urgencia } from "./util";
 import Form from "./componentes/Form";
@@ -61,6 +61,28 @@ export default function App() {
   const materia = delSemestre.find((m) => m.id === abierta);
   const entrar = async (u) => { setUser(u); await cargar(); };
   useEffect(() => { api("/auth/yo").then(entrar).catch(() => {}).finally(() => setRevisando(false)); }, []);
+  // Classroom se sincroniza solo: al abrir y al volver a la app (máximo cada 15 min).
+  // Las materias nuevas no se crean solas: se eligen en el menú de la cuenta (evita duplicados).
+  const [nuevas, setNuevas] = useState(0);
+  const ultima = useRef(0);
+  const semestreNuevo = semestres[semestres.length - 1]?.id;
+  useEffect(() => {
+    if (!user?.classroom_activo || !user.classroom || !semestreNuevo || importando) return;
+    const sincronizar = async () => {
+      // no interrumpe si estás editando algo
+      if (document.hidden || Date.now() - ultima.current < 15 * 60000 || document.querySelector("main form, main .guardar")) return;
+      ultima.current = Date.now();
+      try {
+        const o = await api(`/importar/opciones?semestre_id=${semestreNuevo}`);
+        setNuevas(o.cursos_nuevos.filter((c) => !c.borrada).length);
+        await api("/importar/actividades", { categorias: {} });
+        await cargar();
+      } catch { /* sin conexión o permiso vencido: queda la importación manual */ }
+    };
+    sincronizar();
+    document.addEventListener("visibilitychange", sincronizar);
+    return () => document.removeEventListener("visibilitychange", sincronizar);
+  }, [user?.email, user?.classroom, semestreNuevo, importando]);
   // Ejecuta una acción, muestra mensajes y vuelve a leer las materias
   const hacer = async (fn, listo = "") => {
     setMsg("Cargando…");
@@ -92,16 +114,14 @@ export default function App() {
           </details>
           <button className="suave redondo" aria-label="Nuevo semestre" onClick={() => setNuevoSem(!nuevoSem)}><Icono n="mas" /></button>
         </div>
-        {user.classroom_activo && (user.classroom
-          ? <button className="solo-compu" onClick={() => { setPantalla(null); setImportando(true); }}>Importar cambios de Classroom</button>
-          : <a className="boton" href="/api/google/conectar">Conectar Google</a>)}
+        {user.classroom_activo && !user.classroom && <a className="boton" href="/api/google/conectar">Conectar Google</a>}
         <details className="menu perfil">
           <summary aria-label="Mi cuenta">{(user.nombre || user.email)[0].toUpperCase()}</summary>
           <div>
             {user.nombre && <b>{user.nombre}</b>}
             <small>{user.email}</small>
             <button className="suave" onClick={(e) => { setImportando(false); setPantalla("ajustes"); e.currentTarget.closest("details").open = false; }}>Ajustes</button>
-            {user.classroom_activo && user.classroom && <button className="suave" onClick={(e) => { setPantalla(null); setImportando(true); e.currentTarget.closest("details").open = false; }}>Importar cambios de Classroom</button>}
+            {user.classroom_activo && user.classroom && <button className="suave" onClick={(e) => { setPantalla(null); setImportando(true); e.currentTarget.closest("details").open = false; }}>Importar de Classroom{nuevas > 0 && ` (${nuevas} materias nuevas)`}</button>}
             {user.classroom_activo && <a className="boton suave" href="/api/google/conectar">{user.classroom ? "Reconectar" : "Conectar"} Google</a>}
             <button className="suave" onClick={async () => (await confirmar("¿Seguro que quieres cerrar sesión?")) && salir()}>Salir</button>
           </div>
