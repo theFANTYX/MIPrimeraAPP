@@ -26,7 +26,7 @@ export default function Cartas({ items, render, acciones, alTerminar, cancelar, 
     const valor = a.hacer?.(item); // a.hacer devuelve la tarea por guardar
     lados.current[i] = lado;
     setSalida(lado);
-    setTimeout(() => { setSalida(null); elegir(valor); }, 260);
+    setTimeout(() => { setSalida(null); elegir(valor); }, 450);
   };
   // lado que se está marcando al arrastrar (o el ya elegido, mientras sale la carta)
   const marcado = salida ?? (mov[1] < -40 && -mov[1] > Math.abs(mov[0]) ? "arriba" : mov[0] > 40 ? "der" : mov[0] < -40 ? "izq" : null);

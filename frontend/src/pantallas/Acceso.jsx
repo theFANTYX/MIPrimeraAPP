@@ -1,15 +1,22 @@
 // Inicio de sesión y creación de cuenta, en dos pestañas
-import Personaje from "../componentes/Personaje";
 import { Marca } from "../componentes/Icono";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Acceso({ entrar, msg, limpiar }) {
   const [nueva, setNueva] = useState(false);
+  const [panel, setPanel] = useState(false); // false = portada con los dos botones
   const [ver, setVer] = useState(false); // mostrar contraseña
   const [aviso, setAviso] = useState("");
   const [olvido, setOlvido] = useState(false);
   const cargando = msg === "Cargando…";
   const cambiar = (v) => { setNueva(v); setOlvido(false); setAviso(""); limpiar(); };
+  // el "atrás" del teléfono regresa a la portada
+  useEffect(() => {
+    const atras = () => setPanel(false);
+    addEventListener("popstate", atras);
+    return () => removeEventListener("popstate", atras);
+  }, []);
+  const abrir = (v) => { cambiar(v); if (!panel) history.pushState({ acceso: true }, ""); setPanel(true); };
   const enviar = (e) => {
     e.preventDefault();
     const { repetir, ...d } = Object.fromEntries(new FormData(e.currentTarget));
@@ -20,8 +27,17 @@ export default function Acceso({ entrar, msg, limpiar }) {
   const clave = (name, texto, auto) => <label>{texto}<input name={name} type={ver ? "text" : "password"} minLength="8" autoComplete={auto} required /></label>;
 
   return (
-    <div className="acceso">
-      <div className="portada"><Personaje n="rumbo" tam={150} /><h1><Marca /></h1><p>Tus materias, entregas y promedios, en orden.</p></div>
+    <div className={`acceso${panel ? " abierto" : ""}`}>
+      <h1 className="titulo"><Marca /></h1>
+      <div className="entrada">
+        <img className="grande solo-pc" src="/marca/rumbo.png" alt="Rumbo" />
+        <img className="grande solo-movil" src="/marca/rumbo-celebra.png" alt="Rumbo" />
+        {!panel ? <div className="opciones-acceso">
+          <p>Tus materias, entregas y promedios, en orden.</p>
+          <button onClick={() => abrir(true)}>Empezar</button>
+          <button className="suave" onClick={() => abrir(false)}>Ya tengo una cuenta</button>
+        </div> : <div className="panel-acceso">
+          <button type="button" className="suave" onClick={() => history.back()}>‹ Volver</button>
       <form onSubmit={enviar}>
         <div className="pestanas">{[[false, "Iniciar sesión"], [true, "Crear cuenta"]].map(([v, n]) =>
           <button key={n} type="button" aria-pressed={nueva === v} onClick={() => cambiar(v)}>{n}</button>)}</div>
@@ -38,6 +54,8 @@ export default function Acceso({ entrar, msg, limpiar }) {
         {!nueva && msg?.startsWith("No encontramos") && <button type="button" className="suave" onClick={() => cambiar(true)}>Crear cuenta con este correo</button>}
         {nueva && msg?.includes("ya está registrado") && <button type="button" className="suave" onClick={() => cambiar(false)}>Iniciar sesión con este correo</button>}
       </form>
+        </div>}
+      </div>
     </div>
   );
 }

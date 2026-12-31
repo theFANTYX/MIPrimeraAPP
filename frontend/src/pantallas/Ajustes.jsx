@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Interruptores } from "../componentes/Reglas";
 import Form from "../componentes/Form";
 import { api } from "../api";
-import { tema, temaGuardado } from "../util";
+import { animar, sinAnimacion, tema, temaGuardado } from "../util";
 
 export default function Ajustes({ user, setUser, hacer, volver, salir, semestres, materias, alBorrar }) {
   const [pestana, setPestana] = useState("ajustes");
@@ -30,6 +30,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
       if (Object.keys(perfil).length) setUser(await api("/auth/yo", perfil, "PUT"));
     }, "Guardado");
   }, []);
+  const [quieto, setQuieto] = useState(sinAnimacion);
   const [t, setT] = useState(temaGuardado);
   const borrar = async (d) => (await confirmar("¿Borrar tu cuenta y todos tus datos? No se puede deshacer."))
     && hacer(async () => { await api("/auth/borrar", d); ultimo.current = null; await salir(); }, "Cuenta borrada");
@@ -56,6 +57,7 @@ export default function Ajustes({ user, setUser, hacer, volver, salir, semestres
         <h3>Tema</h3>
         <div className="fila">{[["", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]].map(([k, n]) =>
           <button key={k} className={t === k ? "" : "suave"} aria-pressed={t === k} onClick={() => { tema(k); setT(k); }}>{n}</button>)}</div>
+        <label><input type="checkbox" checked={!quieto} onChange={(e) => { animar(e.target.checked); setQuieto(!e.target.checked); }} /> Animaciones</label>
       </section>
       <section>
         <h3>Nombre de usuario</h3>

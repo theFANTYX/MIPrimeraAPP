@@ -34,3 +34,6 @@ export const activa = (k) => !!funciones.activas?.includes(k);
 export const letra = (n) => !activa("letras") || n === null ? null
   : (funciones.letras || "90=A,80=B,70=C,60=D,0=F").split(",").map((x) => x.split("=")).filter(([, l]) => l)
     .sort((a, b) => b[0] - a[0]).find(([min]) => n >= Number(min))?.[1].trim();
+// Animaciones: activadas salvo que se apaguen en Ajustes
+export const sinAnimacion = () => { try { return localStorage.getItem("anim") === "no"; } catch { return false; } };
+export const animar = (si = !sinAnimacion()) => { document.documentElement.dataset.anim = si ? "" : "no"; try { localStorage.setItem("anim", si ? "" : "no"); } catch { /* sin almacenamiento */ } };

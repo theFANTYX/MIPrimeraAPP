@@ -117,7 +117,6 @@ article .banner > .menu { position: absolute; top: 8px; right: 6px }
 .pastel { width: 180px; height: 180px; border-radius: 50%; margin: 0 auto 10px }
 .leyenda i { display: inline-block; width: 12px; height: 12px; margin-right: 6px }
 .colores .elegido { outline: 3px solid var(--texto) }
-@media (prefers-reduced-motion: reduce) { .fiesta { display: none } .marcadores div, .logro, .cargando i { animation: none } }
 /* Inicio: tarjetas grandes, 3 por fila en pantalla completa */
 main:has(.rejilla) { max-width: 1200px }
 @media (min-width: 900px) { .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
@@ -230,7 +229,8 @@ main .aviso:empty { display: none }
 .guardando { display: flex; align-items: center; gap: 8px }
 .guardando i { width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: girar .8s linear infinite }
 @keyframes girar { to { transform: rotate(360deg) } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important } }
+:root[data-anim="no"] *, :root[data-anim="no"] *::before, :root[data-anim="no"] *::after { animation: none !important; transition: none !important }
+:root[data-anim="no"] .fiesta { display: none }
 /* Celular */
 @media (max-width: 600px) {
   main { padding: 12px 12px 90px }
@@ -250,12 +250,12 @@ main .aviso:empty { display: none }
 @media (max-width: 600px) { .tarjeta .banner { min-height: 100px } .cuerpo { min-height: 0 } }
 /* Tarjetas: cada lado tiene su color */
 .mazo progress { display: block; width: 100%; max-width: 360px; height: 6px; margin: 6px auto 10px; accent-color: var(--acento) }
-.carta { position: relative; display: flex; flex-direction: column; justify-content: center; border-top-width: 1px; border-width: 2px; animation: entra .25s ease-out; transition: background-color .15s, border-color .15s }
+.carta { position: relative; display: flex; flex-direction: column; justify-content: center; border-top-width: 1px; border-width: 2px; animation: entra .4s ease-out; transition: background-color .15s, border-color .15s }
 .carta h3 { font-size: 1.35rem; margin: 6px 0; overflow-wrap: anywhere }
 .carta.izq { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, var(--tarjeta)) }
 .carta.der { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 20%, var(--tarjeta)) }
 .carta.arriba { border-color: var(--amarillo); background: color-mix(in srgb, var(--amarillo) 24%, var(--tarjeta)) }
-.carta.sale { transition: transform .26s ease-in, opacity .26s ease-in; opacity: 0 }
+.carta.sale { transition: transform .45s ease-in, opacity .45s ease-in; opacity: 0 }
 .carta.sale.izq { transform: translateX(-120%) rotate(-12deg) }
 .carta.sale.der { transform: translateX(120%) rotate(12deg) }
 .carta.sale.arriba { transform: translateY(-80%) }
@@ -341,3 +341,27 @@ span.solo-compu { display: contents }
 @media (max-width: 600px) { .portada .personaje { width: 96px } }
 .portada { background: var(--claro); color: var(--texto); text-align: center; border-radius: 28px }
 @media (max-width: 600px) { .acceso { align-content: flex-start; gap: 12px } .portada { padding: 14px; width: 100%; max-width: 360px } .portada h1 { margin: 4px 0 } .portada p { margin: 0; font-size: .9rem } }
+/* Acceso: computadora en una sola pantalla; teléfono abre el panel aparte */
+.acceso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 100dvh; padding: 20px; background: var(--tarjeta) }
+.acceso .titulo { margin: 0; font-size: 2.8rem }
+.acceso .titulo .marca img { width: 76px }
+.entrada { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; width: 100%; max-width: 860px }
+.entrada .grande { justify-self: center; width: min(360px, 100%); height: auto; animation: salto 3s ease-in-out infinite }
+.entrada .solo-movil { display: none }
+.opciones-acceso { display: grid; gap: 14px; justify-self: center; width: 100%; max-width: 320px; text-align: center; animation: entrar .5s both }
+.opciones-acceso button { width: 100%; margin: 0; padding: 14px; font-size: 1.15rem }
+.panel-acceso { width: 100%; max-width: 380px; justify-self: center; animation: entrar .4s both }
+.panel-acceso form { width: 100%; margin: 8px 0 0 }
+@media (max-width: 700px) {
+  .entrada { grid-template-columns: 1fr; gap: 20px; justify-items: center }
+  .entrada .solo-pc { display: none }
+  .entrada .solo-movil { display: block; width: 210px }
+  .acceso.abierto { justify-content: flex-start; padding: 12px }
+  .acceso.abierto .titulo, .acceso.abierto .grande { display: none }
+}
+@media (min-width: 701px) {
+  .acceso.abierto { gap: 8px; padding: 12px }
+  .acceso.abierto form { padding: 12px; gap: 6px }
+  .acceso.abierto input:not([type=checkbox]), .acceso.abierto button { min-height: 36px; padding-top: 6px; padding-bottom: 6px }
+  .acceso.abierto form p:empty { display: none }
+}
