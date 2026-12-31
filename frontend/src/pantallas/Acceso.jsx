@@ -28,7 +28,7 @@ export default function Acceso({ entrar, msg, limpiar }) {
 
   return (
     <div className={`acceso${panel ? " abierto" : ""}`}>
-      <h1 className="titulo"><Marca /></h1>
+      <h1 className="logo-acceso"><Marca /></h1>
       <div className="entrada">
         <img className="grande solo-pc" src="/marca/rumbo.png" alt="Rumbo" />
         <img className="grande solo-movil" src="/marca/rumbo-celebra.png" alt="Rumbo" />

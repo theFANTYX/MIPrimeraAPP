@@ -336,17 +336,15 @@ span.solo-compu { display: contents }
 .tutorial .personaje { margin-bottom: 4px }
 .portada .personaje { filter: drop-shadow(0 6px 10px rgb(0 0 0 / .2)) }
 .cargando { flex-direction: column; gap: 12px }
-.salta { animation: salto 1s ease-in-out infinite }
-@keyframes salto { 50% { transform: translateY(-10px) } }
 @media (max-width: 600px) { .portada .personaje { width: 96px } }
 .portada { background: var(--claro); color: var(--texto); text-align: center; border-radius: 28px }
 @media (max-width: 600px) { .acceso { align-content: flex-start; gap: 12px } .portada { padding: 14px; width: 100%; max-width: 360px } .portada h1 { margin: 4px 0 } .portada p { margin: 0; font-size: .9rem } }
 /* Acceso: computadora en una sola pantalla; teléfono abre el panel aparte */
-.acceso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 100dvh; padding: 20px; background: var(--tarjeta) }
-.acceso .titulo { margin: 0; font-size: 2.8rem }
-.acceso .titulo .marca img { width: 76px }
+.acceso { display: flex; flex-wrap: nowrap; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 100dvh; padding: 20px; background: var(--tarjeta) }
+.acceso .logo-acceso { margin: 0; font-size: 2.8rem }
+.acceso .logo-acceso .marca img { width: 76px }
 .entrada { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; width: 100%; max-width: 860px }
-.entrada .grande { justify-self: center; width: min(360px, 100%); height: auto; animation: salto 3s ease-in-out infinite }
+.entrada .grande { justify-self: center; width: min(360px, 100%); height: auto; }
 .entrada .solo-movil { display: none }
 .opciones-acceso { display: grid; gap: 14px; justify-self: center; width: 100%; max-width: 320px; text-align: center; animation: entrar .5s both }
 .opciones-acceso button { width: 100%; margin: 0; padding: 14px; font-size: 1.15rem }
@@ -357,11 +355,20 @@ span.solo-compu { display: contents }
   .entrada .solo-pc { display: none }
   .entrada .solo-movil { display: block; width: 210px }
   .acceso.abierto { justify-content: flex-start; padding: 12px }
-  .acceso.abierto .titulo, .acceso.abierto .grande { display: none }
+  .acceso.abierto .logo-acceso, .acceso.abierto .grande { display: none }
 }
 @media (min-width: 701px) {
   .acceso.abierto { gap: 8px; padding: 12px }
   .acceso.abierto form { padding: 12px; gap: 6px }
   .acceso.abierto input:not([type=checkbox]), .acceso.abierto button { min-height: 36px; padding-top: 6px; padding-bottom: 6px }
   .acceso.abierto form p:empty { display: none }
+}
+/* Acceso en computadora: título hasta arriba; imagen y botones al centro de la pantalla */
+@media (min-width: 701px) {
+  .acceso { justify-content: flex-start; padding-top: 28px }
+  .acceso:not(.abierto) { padding-bottom: 128px }
+  .acceso .entrada { margin: auto 0; max-width: 940px }
+  .opciones-acceso { max-width: 400px; gap: 18px }
+  .opciones-acceso p { font-size: 1.15rem }
+  .opciones-acceso button { padding: 20px; font-size: 1.4rem }
 }
