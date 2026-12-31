@@ -34,6 +34,7 @@ export default function App() {
   const [materias, setMaterias] = useState([]);
   const [importando, setImportando] = useState(false);
   const [msg, setMsg] = useState("");
+  const [fallo, setFallo] = useState(""); // último mensaje de error
   const [pestana, setPestana] = useState("materias");
   const [abierta, setAbierta] = useState(null); // materia abierta
   const [semestres, setSemestres] = useState([]);
@@ -63,8 +64,9 @@ export default function App() {
   // Ejecuta una acción, muestra mensajes y vuelve a leer las materias
   const hacer = async (fn, listo = "") => {
     setMsg("Cargando…");
+    setFallo("");
     try { const texto = await fn(); if (await api("/auth/yo").catch(() => null)) await cargar(); setMsg(typeof texto === "string" ? texto : listo); return true; }
-    catch (e) { setMsg(e.message); return false; }
+    catch (e) { setFallo(e.message); setMsg(e.message); return false; }
   };
   useEffect(() => {
     if (!user || !msg || msg === "Cargando…") return;
@@ -105,7 +107,7 @@ export default function App() {
           </div>
         </details>
       </header>
-      <p role="status" className="aviso">{msg !== "Cargando…" && msg}</p>
+      <p role="status" className="aviso">{msg && msg === fallo && <img src={`/marca/rumbo-${msg.startsWith("Sin conexión") ? "sorprendido" : "confundido"}.svg`} alt="" />}{msg !== "Cargando…" && msg}</p>
       {msg === "Cargando…" && <div className="guardando" role="status"><i />Guardando…</div>}
       <>
         {nuevoSem && <Form boton="Crear semestre" onSend={(d) => hacer(async () => { setElegido((await api("/semestres", d)).id); setNuevoSem(false); })}>
@@ -148,7 +150,8 @@ export default function App() {
                 <button className="suave" onClick={() => setCreando(true)}>+ Crear materia</button>
               </div>
             </div>
-            <p className="pista">Toca una materia para ver sus actividades, o un pendiente para abrirlo. <Ayuda titulo="Tu inicio">
+            {!delSemestre.some((m) => m.tareas.some(pendiente)) && <div className="al-dia"><Personaje n="rumbo-tomando-te" tam={84} /><b>No tienes pendientes.</b></div>}
+            <p className="pista">Toca una materia para ver sus actividades, o un pendiente para abrirlo. <Ayuda titulo="Tu inicio" ritmo="trepando">
               <p><b>Pendientes</b>: revisas una por una lo que no has entregado.</p><p><b>Calificar</b>: pones las notas que te faltan.</p><p><b>⋮</b> en cada materia: color, semestre o borrar.</p><p>Consejo: rojo es vencido; amarillo, para hoy o mañana.</p></Ayuda></p>
             <div className="rejilla">{delSemestre.map((m) => <div key={m.id} className="tarjeta">
               <button onClick={() => abrir(m.id)}><span className="banner" style={{ background: color(m) }}>{m.nombre}</span></button>

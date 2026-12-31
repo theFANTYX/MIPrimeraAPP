@@ -47,6 +47,7 @@ export default function Calendario({ todas, semestres, semestre, materias, conec
       </div>
       {elegido && <section>
         <h3>{corta(elegido)}</h3>
+        {!tareas.some((t) => dia(t.fecha) === elegido) && <><img className="personaje" src="/marca/rumbo-durmiendo.svg" width="90" alt="" /><p>Nada para este día.</p></>}
         {tareas.filter((t) => dia(t.fecha) === elegido).map((t) => <p key={t.id}>{t.titulo} ({t.materia}){t.entregada ? " ✔" : ""}</p>)}
         <Form boton="Crear actividad" onSend={(d) => hacer(() => api(`/materias/${materia.id}/tareas`, { titulo: d.titulo, puntos_max: Number(d.max), categoria_id: num(d.cat), fecha: elegido }), "Actividad creada")}>
           <select value={sem ?? ""} onChange={(e) => { setSem(e.target.value); setMat(""); }} aria-label="Semestre">{semestres.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select>

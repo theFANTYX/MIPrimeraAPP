@@ -55,7 +55,7 @@ export default function Llenar({ materias, hacer, campo, todas, volver }) {
           <button className="suave" onClick={avanzar}>Omitir</button>
           <button onClick={guardar}>{sig ? "Siguiente" : "Guardar y terminar"}</button>
         </> : <>
-          <Personaje n="ritmo-duerme" tam={110} />
+          <Personaje n="rumbo-calmado" tam={110} />
           <p>¡Todo al día! No queda nada por preguntar.</p>
           <button onClick={volver}>Listo</button>
         </>}

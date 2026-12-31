@@ -14,7 +14,7 @@ export default function Asignar({ m, c, hacer, volver }) {
     <article className="pantalla">
       <button className="suave" onClick={async () => (!lista.length || (await confirmar("¿Cancelar? No se guardará lo que elegiste."))) && volver()}>‹ Cancelar</button>
       <h3>¿Van en {c.nombre}?</h3>
-      {!lista.length && <><Personaje n="ritmo" tam={110} /><p>No hay actividades sin categoría.</p></>}
+      {!lista.length && <><Personaje n="rumbo-calmado" tam={110} /><p>No hay actividades sin categoría.</p></>}
       <Cartas items={lista} cancelar={volver} alTerminar={fin}
         render={(t, elegir) => <><h3>{t.titulo}</h3>
           {otra === t.id && <label>Mover a <select defaultValue="" onChange={(e) => { setOtra(null); elegir([t.id, Number(e.target.value)]); }}><Cats cats={m.categorias.filter((x) => x.id !== c.id)} /></select></label>}</>}

@@ -30,8 +30,8 @@ export default function Acceso({ entrar, msg, limpiar }) {
     <div className={`acceso${panel ? " abierto" : ""}`}>
       <h1 className="logo-acceso"><Marca /></h1>
       <div className="entrada">
-        <img className="grande solo-pc" src="/marca/rumbo.png" alt="Rumbo" />
-        <img className="grande solo-movil" src="/marca/rumbo-celebra.png" alt="Rumbo" />
+        <img className="grande solo-pc" src="/marca/rumbo-saludando.svg" alt="Rumbo" />
+        <img className="grande solo-movil" src="/marca/rumbo-saludando.svg" alt="Rumbo" />
         {!panel ? <div className="opciones-acceso">
           <p>Tus materias, entregas y promedios, en orden.</p>
           <button onClick={() => abrir(true)}>Empezar</button>
@@ -50,6 +50,7 @@ export default function Acceso({ entrar, msg, limpiar }) {
         {nueva && <small>Usa al menos 8 caracteres.</small>}
         <button disabled={cargando}>{cargando ? "Un momento…" : olvido ? "Cambiar contraseña" : nueva ? "Crear cuenta" : "Entrar"}</button>
         {!nueva && <button type="button" className="suave" onClick={() => { setOlvido(!olvido); setAviso(""); limpiar(); }}>{olvido ? "‹ Volver a iniciar sesión" : "Olvidé mi contraseña"}</button>}
+        {!cargando && (aviso || msg) && <img className="personaje" src="/marca/rumbo-confundido.svg" width="72" alt="" />}
         <p role="status">{aviso || (!cargando && msg)}</p>
         {!nueva && msg?.startsWith("No encontramos") && <button type="button" className="suave" onClick={() => cambiar(true)}>Crear cuenta con este correo</button>}
         {nueva && msg?.includes("ya está registrado") && <button type="button" className="suave" onClick={() => cambiar(false)}>Iniciar sesión con este correo</button>}

@@ -36,7 +36,7 @@ export default function Resultado({ titulo, real, esperado, maximo, meta, volver
       <button className="suave" onClick={volver}>‹ Volver</button>
       <h2>{titulo}</h2>
       <Fiesta n={real === null ? null : real * 10 / escala} />
-      {logrado && <Personaje n="rumbo-celebra" tam={120} />}
+      <Personaje n={logrado || (real !== null && real * 10 / escala > 9) ? "rumbo-celebrando" : "rumbo-explicando"} tam={120} />
       {logrado && <p className="logro">🎉 ¡Lograste tu meta de {meta}!</p>}
       {meta != null && !logrado && <p>Tu meta es {meta}{real !== null && `; te faltan ${(meta - real).toFixed(1)}`}.</p>}
       <div className="marcadores">

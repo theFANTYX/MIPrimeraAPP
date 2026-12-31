@@ -372,3 +372,14 @@ span.solo-compu { display: contents }
   .opciones-acceso p { font-size: 1.15rem }
   .opciones-acceso button { padding: 20px; font-size: 1.4rem }
 }
+/* Tutorial interactivo con Ritmo */
+.guia { position: fixed; z-index: 60 }
+.guia.bloqueo { background: rgb(10 20 45 / .5) }
+.guia.aro { border: 3px solid var(--amarillo); border-radius: 14px; pointer-events: none }
+.guia.ritmo { width: 64px; height: 64px; z-index: 62; pointer-events: none; transition: left 1.2s linear, top 1.2s linear, rotate .2s }
+.guia.globo { z-index: 63; left: 50%; translate: -50% 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: min(340px, 92vw); padding: 12px 16px; text-align: center; background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 18px }
+.guia.globo.arriba { bottom: auto; top: 12px }
+.guia.globo p { margin: 4px 0 8px }
+.aviso img { width: 34px; vertical-align: middle; margin-right: 6px }
+.al-dia { display: flex; align-items: center; justify-content: center; gap: 8px }
+.al-dia .personaje { margin: 0 }

@@ -29,7 +29,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
   const [ver, setVer] = useState(null); // "promedio" o el id de una categoría
   const [extra, setExtra] = useState(null); // {puntos, sobre} si la nueva es especial
   const [panel, setPanel] = useState(null); // "nueva", "categoria" o "meta"
-  const boton = (k, texto) => <button className="suave" onClick={() => { setExtra(null); setPanel(k); }}>{texto}</button>;
+  const boton = (k, texto) => <button className="suave" data-t={k} onClick={() => { setExtra(null); setPanel(k); }}>{texto}</button>;
   const [llenar, setLlenar] = useState(null); // pantalla para esperadas o calificaciones
   const [pend, setPend] = useState(false);
   const p = m.promedios;
@@ -125,7 +125,7 @@ export default function Materia({ m, hacer, semestres, volver, inicial = null })
       </div>
       {necesito(m) && <p className="necesito">{necesito(m)}</p>}
       <Tutorial id="materia" />
-      <p className="pista">Toca una actividad para calificarla o editarla. <Ayuda titulo="Categorías y promedio">
+      <p className="pista">Toca una actividad para calificarla o editarla. <Ayuda titulo="Categorías y promedio" ritmo="de-lado">
         <p>Las categorías son las partes de tu calificación (exámenes, tareas…) y su porcentaje es cuánto valen.</p><p>Una categoría sin calificaciones todavía no baja tu promedio.</p><p>Consejo: copia los porcentajes tal como los dio tu profesor.</p></Ayuda></p>
       {grupos.map((c) => {
         const tareas = m.tareas.filter((t) => t.categoria_id === c.id);
